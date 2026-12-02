@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_result.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/theme/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/auth_providers.dart';
@@ -25,6 +26,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   Future<void> _bootstrap() async {
     await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (!mounted) return; // left the screen (or the test ended) during the wait
 
     final storage = ref.read(sessionStorageProvider);
     final onboardingDone = await storage.isOnboardingDone();
@@ -53,6 +55,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         if (!mounted) return;
         if (value != null) {
           context.go('/home');
+          PushService.instance.openPendingIfAny();   // app was opened from a notification
+          PushService.instance.onSignedIn(ref.read(apiClientProvider));
           const devRoute = String.fromEnvironment('DEV_ROUTE'); // TEMP-TEST
           if (devRoute.isNotEmpty) context.push(devRoute); // TEMP-TEST
         } else {

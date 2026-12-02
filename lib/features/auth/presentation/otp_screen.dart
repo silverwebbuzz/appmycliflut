@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_result.dart';
+import '../../../core/network/providers.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/auth_providers.dart';
 
@@ -87,6 +89,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     switch (result) {
       case ApiSuccess():
         context.go('/home');
+        // A notification tapped while signed out opens now.
+        PushService.instance.openPendingIfAny();
+        PushService.instance.onSignedIn(ref.read(apiClientProvider));
       case ApiFailure(:final error, :final message):
         setState(() => _error = _friendlyError(error, message));
     }

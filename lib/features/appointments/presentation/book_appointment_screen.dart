@@ -6,6 +6,7 @@ import '../../../core/config/api_config.dart';
 import '../../../core/format/format.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../doctors/domain/doctor.dart';
 
@@ -92,6 +93,8 @@ class _BookAppointmentScreenState extends ConsumerState<BookAppointmentScreen> {
                   "We've notified the clinic. They'll call you within 24 hours.")
               .toString();
         });
+        // First booking: explain, then ask for notification permission.
+        PushService.instance.askAfterFirstAction(PushAsk.booking);
       case ApiFailure(:final error, :final message):
         setState(() {
           _error = _friendly(error, message);

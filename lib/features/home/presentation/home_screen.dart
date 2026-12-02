@@ -8,6 +8,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../appointments/data/appointments_repository.dart';
 import '../../appointments/domain/appointment.dart';
+import '../../health_tips/data/health_tips_repository.dart';
+import '../../health_tips/domain/health_tip.dart';
+import '../../health_tips/presentation/health_tip_card.dart';
 import '../../shop/data/store_repository.dart';
 import '../../shop/domain/store_models.dart';
 import '../../shop/presentation/shop_widgets.dart';
@@ -31,6 +34,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   StoreHome? _store;
   HomeSummary? _summary;
 
+  /// Latest Health Tips for the strip; empty (strip hidden) on any failure.
+  List<HealthTipCard> _tips = const [];
+
   @override
   void initState() {
     super.initState();
@@ -44,12 +50,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     final homeFuture = ref.read(appointmentsRepositoryProvider).home();
+    final tipsFuture = ref.read(healthTipsRepositoryProvider).list();
     final result = await ref.read(storeRepositoryProvider).home();
     final home = await homeFuture;
+    final tips = await tipsFuture;
 
     if (!mounted) return;
     // Signed out (or test mode) is normal here: the hero just prompts.
     _summary = home is ApiSuccess<HomeSummary> ? home.value : null;
+    _tips = tips is ApiSuccess<HealthTipPage>
+        ? tips.value.items.take(8).toList()
+        : const [];
     switch (result) {
       case ApiSuccess(:final value):
         setState(() {
@@ -164,6 +175,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
           const SizedBox(height: 24),
+
+          // Health Tips strip — only once there are published posts.
+          if (_tips.isNotEmpty) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Health tips', style: text.headlineSmall),
+                ),
+                GestureDetector(
+                  onTap: () => context.push('/health-tips'),
+                  behavior: HitTestBehavior.opaque,
+                  child: Text(
+                    'See all',
+                    style: TextStyle(
+                      fontFamily: kFontBody,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: t.brand,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 214,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                itemCount: _tips.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (_, i) => HealthTipMiniTile(tip: _tips[i]),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
 
           // Product promotion leads Home; doctors live under their own tab.
           Row(

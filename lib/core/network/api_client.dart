@@ -54,7 +54,11 @@ class ApiClient {
           final code = data is Map ? data['error']?.toString() : null;
           if (status == 401 || code == 'login_required') {
             await _sessionStorage.clearToken();
-            _onUnauthorized?.call();
+            // Only when a signed-in session was rejected (expired, signed out
+            // elsewhere, account deleted), not for a guest hitting an authed route.
+            if (error.requestOptions.headers.containsKey('Authorization')) {
+              _onUnauthorized?.call();
+            }
           }
           handler.next(error);
         },

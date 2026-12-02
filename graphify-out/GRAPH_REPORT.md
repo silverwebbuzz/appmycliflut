@@ -1,16 +1,16 @@
-# Graph Report - appmycliflut  (2026-10-07)
+# Graph Report - appmycliflut  (2026-12-02)
 
 ## Corpus Check
-- 137 files · ~537,296 words
+- 153 files · ~549,854 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2366 nodes · 3268 edges · 140 communities (120 shown, 20 thin omitted)
+- 2655 nodes · 3691 edges · 155 communities (142 shown, 13 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5d8cc3cb`
+- Built from commit: `c8a9ce20`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -142,35 +142,50 @@
 - [[_COMMUNITY_Community 137|Community 137]]
 - [[_COMMUNITY_Community 138|Community 138]]
 - [[_COMMUNITY_Community 139|Community 139]]
+- [[_COMMUNITY_Community 140|Community 140]]
+- [[_COMMUNITY_Community 141|Community 141]]
+- [[_COMMUNITY_Community 142|Community 142]]
+- [[_COMMUNITY_Community 143|Community 143]]
+- [[_COMMUNITY_Community 144|Community 144]]
+- [[_COMMUNITY_Community 145|Community 145]]
+- [[_COMMUNITY_Community 146|Community 146]]
+- [[_COMMUNITY_Community 147|Community 147]]
+- [[_COMMUNITY_Community 148|Community 148]]
+- [[_COMMUNITY_Community 149|Community 149]]
+- [[_COMMUNITY_Community 150|Community 150]]
+- [[_COMMUNITY_Community 151|Community 151]]
+- [[_COMMUNITY_Community 152|Community 152]]
+- [[_COMMUNITY_Community 153|Community 153]]
+- [[_COMMUNITY_Community 154|Community 154]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `_` - 44 edges
 2. `storeRepositoryProvider` - 32 edges
 3. `_` - 30 edges
-4. `ApiResult` - 19 edges
+4. `ApiResult` - 21 edges
 5. `_` - 15 edges
 6. `05 — API Contract (Mobile)` - 15 edges
-7. `cartControllerProvider` - 14 edges
-8. `_int` - 14 edges
-9. `08 — Recommendations` - 14 edges
-10. `11 — Mobile API Reference (v1, as built)` - 14 edges
+7. `ApiClient` - 14 edges
+8. `cartControllerProvider` - 14 edges
+9. `_int` - 14 edges
+10. `08 — Recommendations` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `_FakeApi` --inherits--> `ApiClient`  [EXTRACTED]
+  test/health_tips_test.dart → lib/core/network/api_client.dart
 - `_load` --references--> `storeRepositoryProvider`  [EXTRACTED]
-  lib/features/shop/presentation/orders_screen.dart → lib/features/shop/data/store_repository.dart
+  lib/features/shop/presentation/wishlist_screen.dart → lib/features/shop/data/store_repository.dart
+- `_remove` --references--> `storeRepositoryProvider`  [EXTRACTED]
+  lib/features/shop/presentation/wishlist_screen.dart → lib/features/shop/data/store_repository.dart
 - `build` --references--> `themeModeProvider`  [EXTRACTED]
   lib/app.dart → lib/core/theme/theme_mode_provider.dart
 - `_CartScreenState` --references--> `sessionStorageProvider`  [EXTRACTED]
   lib/features/shop/presentation/cart_screen.dart → lib/core/network/providers.dart
-- `_InvoiceScreenState` --references--> `sessionStorageProvider`  [EXTRACTED]
-  lib/features/shop/presentation/invoice_screen.dart → lib/core/network/providers.dart
-- `_open` --references--> `sessionStorageProvider`  [EXTRACTED]
-  lib/features/shop/presentation/invoice_screen.dart → lib/core/network/providers.dart
 
 ## Import Cycles
 - None detected.
 
-## Communities (140 total, 20 thin omitted)
+## Communities (155 total, 13 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.01
@@ -182,16 +197,16 @@ Nodes (49): boot(), cdnScriptFor(), collectProps(), compileAttr(), compileTempla
 
 ### Community 2 - "Community 2"
 Cohesion: 0.03
-Nodes (62): app_scaffold.dart, BoxFit, ../network/api_result.dart, package:cached_network_image/cached_network_image.dart, String? message,
-  String, TextInputType?, actions, AppTone (+54 more)
+Nodes (62): app_scaffold.dart, BoxFit, package:cached_network_image/cached_network_image.dart, String? message,
+  String, TextInputType?, actions, AppTone, body (+54 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.07
-Nodes (27): DateTime? get, ahead, appointment, appointmentId, _asInt, _asString, checkedAt, clinicId (+19 more)
+Nodes (28): DateTime? get, ahead, appointment, appointmentId, _asInt, _asString, checkedAt, clinicId (+20 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.04
-Nodes (45): OrderDetail, OrderItem, OrderPackage, ReturnReason, _addPhoto, _body, build, _busy (+37 more)
+Nodes (47): OrderDetail, OrderItem, OrderPackage, ReturnReason, _addPhoto, _body, build, _busy (+39 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.05
@@ -199,7 +214,7 @@ Nodes (41): @immutable, BoxDecoration get, _, amber, amberSoft, AppColors, AppCo
 
 ### Community 6 - "Community 6"
 Cohesion: 0.06
-Nodes (33): _actions, _add, address, AddressCard, _book, build, _busyId, _city (+25 more)
+Nodes (37): _actions, _add, address, AddressCard, AddressesScreen, _AddressesScreenState, AddressFormScreen, _AddressFormScreenState (+29 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.05
@@ -207,7 +222,7 @@ Nodes (37): abhaId, addressLine1, addressLine2, age, allergies, _asInt, _asStrin
 
 ### Community 8 - "Community 8"
 Cohesion: 0.05
-Nodes (37): ../../features/appointments/presentation/appointments_screen.dart, ../../features/appointments/presentation/book_appointment_screen.dart, ../../features/auth/presentation/login_screen.dart, ../../features/auth/presentation/otp_screen.dart, ../../features/auth/presentation/splash_screen.dart, ../../features/doctors/domain/doctor.dart, ../../features/doctors/presentation/doctor_detail_screen.dart, ../../features/doctors/presentation/doctors_search_screen.dart (+29 more)
+Nodes (40): ../../features/appointments/presentation/appointments_screen.dart, ../../features/appointments/presentation/book_appointment_screen.dart, ../../features/auth/presentation/login_screen.dart, ../../features/auth/presentation/otp_screen.dart, ../../features/auth/presentation/splash_screen.dart, ../../features/doctors/domain/doctor.dart, ../../features/doctors/presentation/doctor_detail_screen.dart, ../../features/doctors/presentation/doctors_search_screen.dart (+32 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.06
@@ -215,15 +230,15 @@ Nodes (35): _, abhaId, age, _asInt, _asString, bloodGroup, bloodGroups, dob (+27
 
 ### Community 10 - "Community 10"
 Cohesion: 0.06
-Nodes (33): address, area, canRequestAppointment, city, clinicName, currency, displayName, Doctor (+25 more)
+Nodes (34): address, area, canRequestAppointment, city, clinicName, currency, displayName, Doctor (+26 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.06
 Nodes (32): Appointment, AppointmentList, _asInt, _asString, clinicAddress, clinicName, clinicPhone, doctorName (+24 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.07
-Nodes (30): ../data/family_providers.dart, familyRepositoryProvider, ../data/family_repository.dart, _abha, _blood, build, createState, dispose (+22 more)
+Cohesion: 0.08
+Nodes (29): ../data/family_providers.dart, familyRepositoryProvider, ../data/family_repository.dart, _abha, _blood, build, createState, dispose (+21 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.06
@@ -231,11 +246,11 @@ Nodes (31): abhaId, addressLine1, addressLine2, allergies, _api, bloodGroup, chr
 
 ### Community 14 - "Community 14"
 Cohesion: 0.04
-Nodes (45): ProductCard, a, avg, b, banners, _brandLine, _brandStyle, cart (+37 more)
+Nodes (49): ProductCard, a, avg, b, banners, _brandLine, _brandStyle, cart (+41 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.08
-Nodes (27): cartControllerProvider, ../data/cart_controller.dart, CartLine, _applyCoupon, build, _CartLineCard, _content, _coupon (+19 more)
+Cohesion: 0.09
+Nodes (26): cartControllerProvider, ../data/cart_controller.dart, CartLine, _applyCoupon, _CartLineCard, CartScreen, _CartScreenState, _checkout (+18 more)
 
 ### Community 16 - "Community 16"
 Cohesion: 0.09
@@ -250,24 +265,24 @@ Cohesion: 0.07
 Nodes (35): 12 — Store (Marketplace) API Reference (v1, as built), Actions, Addresses, Cart — `store_cart.php`, Catalog — `store.php` (GET only), Checkout & payment — `store_checkout.php` (Bearer), Checkout & payment — `store_checkout.php` (Bearer; `pincode` is public), Conventions (in addition to doc 11) (+27 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.06
-Nodes (32): ../../appointments/data/appointments_repository.dart, ../../appointments/domain/appointment.dart, ../../doctors/data/doctors_providers.dart, ../../doctors/presentation/widgets/doctor_card.dart, StoreHome, count, createState, _error (+24 more)
+Cohesion: 0.05
+Nodes (41): ../../appointments/data/appointments_repository.dart, ../../appointments/domain/appointment.dart, appointmentsRepositoryProvider, ../../doctors/data/doctors_providers.dart, ../../doctors/presentation/widgets/doctor_card.dart, StoreHome, ../../health_tips/data/health_tips_repository.dart, ../../health_tips/domain/health_tip.dart (+33 more)
 
 ### Community 20 - "Community 20"
 Cohesion: 0.10
-Nodes (21): _buildBody, _call, createState, _doctor, DoctorDetailScreen, _DoctorDetailScreenState, doctorId, _error (+13 more)
+Nodes (19): _buildBody, _call, createState, _doctor, doctorId, _error, given, _InfoRow (+11 more)
 
 ### Community 21 - "Community 21"
-Cohesion: 0.08
-Nodes (24): Address, address_screens.dart, ../data/payment_flow.dart, int get, _addAddress, _addresses, _addressId, build (+16 more)
+Cohesion: 0.09
+Nodes (22): Address, address_screens.dart, ../data/payment_flow.dart, int get, _addAddress, _addresses, _addressId, build (+14 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.09
-Nodes (24): ListingChip, ListingQuery, NamedRef, SellerInfo, SortOption, build, CategoriesScreen, _CategoriesScreenState (+16 more)
+Cohesion: 0.10
+Nodes (20): ListingChip, ListingQuery, NamedRef, SellerInfo, SortOption, build, _content, createState (+12 more)
 
 ### Community 23 - "Community 23"
-Cohesion: 0.08
-Nodes (28): profileRepositoryProvider, ../data/profile_repository.dart, _fetch, _blood, build, _changePhoto, _changes, createState (+20 more)
+Cohesion: 0.05
+Nodes (47): ../data/profile_providers.dart, profileRepositoryProvider, ../data/profile_repository.dart, ../domain/patient_profile.dart, PatientProfile, _load, build, _bytes (+39 more)
 
 ### Community 24 - "Community 24"
 Cohesion: 0.09
@@ -278,12 +293,12 @@ Cohesion: 0.08
 Nodes (24): ../../family/data/family_providers.dart, ../../family/domain/family_member.dart, build, _clinic, createState, _date, dispose, _doctor (+16 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.06
-Nodes (31): _ActionChip, _ItemRow, _QtyPicker, _SheetFrame, _TrackingCard, CountBadge, PriceLine, ProductGrid (+23 more)
+Cohesion: 0.07
+Nodes (27): _ActionChip, _ItemRow, _QtyPicker, _SheetFrame, _TrackingCard, ProductGridCard, ProductRowCard, RatingLine (+19 more)
 
 ### Community 27 - "Community 27"
-Cohesion: 0.05
-Nodes (43): appVersionLabelProvider, DateTime?, ../../doctors/domain/doctor.dart, apiClientProvider, _list, BookAppointmentScreen, _BookAppointmentScreenState, build (+35 more)
+Cohesion: 0.10
+Nodes (20): DateTime?, ../../doctors/domain/doctor.dart, BookAppointmentScreen, _BookAppointmentScreenState, createState, _date, _dateStr, dispose (+12 more)
 
 ### Community 28 - "Community 28"
 Cohesion: 0.09
@@ -298,8 +313,8 @@ Cohesion: 0.08
 Nodes (24): abs, body, d, formatDate, formatDateTime, formatDay, formatPaise, formatTime (+16 more)
 
 ### Community 31 - "Community 31"
-Cohesion: 0.10
-Nodes (20): _api, clearLocalSession, devCode, exists, fromJson, isNew, logout, me (+12 more)
+Cohesion: 0.09
+Nodes (21): ../../../core/storage/session_storage.dart, _api, clearLocalSession, devCode, exists, fromJson, isNew, logout (+13 more)
 
 ### Community 32 - "Community 32"
 Cohesion: 0.09
@@ -310,12 +325,12 @@ Cohesion: 0.09
 Nodes (21): 09 — Beginner Execution Guide, 1. Configuration (API URL, keys, flavors), 1. Install Flutter, 2. Create the project (when we scaffold), 2. Images, logo, illustrations, 3. Design — look and feel (theme), 4. Screens (where each screen’s code goes), A. One-time setup (your Mac) (+13 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.10
-Nodes (21): DoctorSearchResult, build, _cityController, controller, createState, dispose, DoctorsSearchScreen, _DoctorsSearchScreenState (+13 more)
+Cohesion: 0.07
+Nodes (29): ../../../core/widgets/app_icon.dart, ../../../core/widgets/app_scaffold.dart, ../data/doctors_providers.dart, ../data/doctors_repository.dart, DoctorSearchResult, build, _cityController, controller (+21 more)
 
 ### Community 35 - "Community 35"
-Cohesion: 0.14
-Nodes (20): ConsumerState, ConsumerStatefulWidget, appointmentsRepositoryProvider, doctorsRepositoryProvider, pointsEntryVisibleProvider, _load, CartScreen, _CartScreenState (+12 more)
+Cohesion: 0.10
+Nodes (28): ConsumerState, ConsumerStatefulWidget, doctorsRepositoryProvider, AppointmentsScreen, _AppointmentsScreenState, CheckoutScreen, _CheckoutScreenState, DoctorDetailScreen (+20 more)
 
 ### Community 36 - "Community 36"
 Cohesion: 0.10
@@ -323,11 +338,11 @@ Nodes (20): _content, createState, _Gallery, _image, images, index, initState, o
 
 ### Community 37 - "Community 37"
 Cohesion: 0.11
-Nodes (18): api_result.dart, dart:convert, Dio get, ApiClient, bytes, ../network/api_client.dart, _dio, _mapDioError (+10 more)
+Nodes (17): api_result.dart, dart:convert, Dio get, bytes, ../network/api_client.dart, _dio, _mapDioError, _mapResponse (+9 more)
 
 ### Community 38 - "Community 38"
-Cohesion: 0.13
-Nodes (15): Appointment, ../data/appointments_repository.dart, package:url_launcher/url_launcher.dart, appointment, AppointmentCard, AppointmentsScreen, _AppointmentsScreenState, build (+7 more)
+Cohesion: 0.11
+Nodes (18): Appointment, ../data/appointments_repository.dart, package:url_launcher/url_launcher.dart, appointment, AppointmentCard, build, createState, initState (+10 more)
 
 ### Community 39 - "Community 39"
 Cohesion: 0.12
@@ -335,7 +350,7 @@ Nodes (15): Cart, add, adopt, applyCoupon, build, busy, cart, copyWith (+7 more)
 
 ### Community 40 - "Community 40"
 Cohesion: 0.11
-Nodes (19): ../data/records_providers.dart, MedicalRecord, RecordKind, _add, build, createState, fromSlug, initState (+11 more)
+Nodes (19): MedicalRecord, RecordKind, _add, build, createState, fromSlug, initState, onTap (+11 more)
 
 ### Community 41 - "Community 41"
 Cohesion: 0.10
@@ -346,48 +361,48 @@ Cohesion: 0.33
 Nodes (5): ../config/api_config.dart, package:shared_preferences/shared_preferences.dart, build, _restore, setDark
 
 ### Community 43 - "Community 43"
-Cohesion: 0.10
-Nodes (20): ../../app_update/data/app_update_repository.dart, ../../auth/data/auth_providers.dart, ../../family/data/family_repository.dart, createState, _family, initState, onChanged, onEdit (+12 more)
+Cohesion: 0.09
+Nodes (21): ../../app_update/data/app_update_repository.dart, ../../auth/data/auth_providers.dart, ../../family/data/family_repository.dart, createState, _family, initState, onChanged, onEdit (+13 more)
 
 ### Community 44 - "Community 44"
 Cohesion: 0.11
-Nodes (18): c, done, message, outcome, payForOrder, paymentInProgress, PayOutcome, PayResult (+10 more)
+Nodes (17): c, done, message, outcome, payForOrder, paymentInProgress, PayOutcome, PayResult (+9 more)
 
 ### Community 45 - "Community 45"
 Cohesion: 0.12
-Nodes (16): bool get, dart:io, allowPdf, choice, isPdf, name, openBytesExternally, path (+8 more)
+Nodes (15): dart:io, allowPdf, choice, isPdf, name, openBytesExternally, path, pickDocumentOrPhoto (+7 more)
 
 ### Community 46 - "Community 46"
 Cohesion: 0.10
-Nodes (22): ../../../core/files/file_actions.dart, recordsRepositoryProvider, build, _bytes, _content, createState, _fetchFile, _fileError (+14 more)
+Nodes (22): ../../../core/files/file_actions.dart, ../data/records_providers.dart, recordsRepositoryProvider, build, _bytes, _content, createState, _fetchFile (+14 more)
 
 ### Community 47 - "Community 47"
-Cohesion: 0.17
-Nodes (12): ../../../core/format/format.dart, ../data/points_providers.dart, OrderListItem, createState, initState, _load, onTap, order (+4 more)
+Cohesion: 0.09
+Nodes (22): ../../../core/format/format.dart, ../data/points_providers.dart, ../data/store_repository.dart, ../domain/store_models.dart, OrderListItem, build, build, createState (+14 more)
 
 ### Community 48 - "Community 48"
 Cohesion: 0.12
 Nodes (15): 05 — API Contract (Mobile), App config, Appointments, Auth, Backend alignment checklist, Chat & notifications, Conventions, Doctors (+7 more)
 
 ### Community 49 - "Community 49"
-Cohesion: 0.06
-Nodes (28): package:eclinicpro_patient/app.dart, package:eclinicpro_patient/core/format/format.dart, package:eclinicpro_patient/core/network/api_result.dart, package:eclinicpro_patient/core/theme/app_assets.dart, package:eclinicpro_patient/core/theme/app_theme.dart, package:eclinicpro_patient/features/app_update/domain/app_update.dart, package:eclinicpro_patient/features/app_update/presentation/app_update_gate.dart, package:eclinicpro_patient/features/appointments/domain/appointment.dart (+20 more)
+Cohesion: 0.22
+Nodes (8): package:eclinicpro_patient/core/network/api_result.dart, package:eclinicpro_patient/features/shop/data/points_providers.dart, package:eclinicpro_patient/features/shop/domain/points_models.dart, package:eclinicpro_patient/features/shop/presentation/points_screen.dart, package:eclinicpro_patient/features/shop/presentation/shop_widgets.dart, _cart, main, _summary
 
 ### Community 50 - "Community 50"
 Cohesion: 0.11
 Nodes (19): build, _codeController, createState, devCode, dispose, _error, exists, formatEditUpdate (+11 more)
 
 ### Community 51 - "Community 51"
-Cohesion: 0.13
-Nodes (14): ../../../core/network/providers.dart, AuthRepository, ../data/auth_repository.dart, FamilyRepository, ProfileRepository, queueRepositoryProvider, QueueRepository, RecordsRepository (+6 more)
+Cohesion: 0.15
+Nodes (12): ../../../core/network/providers.dart, AuthRepository, ../data/auth_repository.dart, DoctorsRepository, FamilyRepository, ProfileRepository, queueRepositoryProvider, doctors_repository.dart (+4 more)
 
 ### Community 52 - "Community 52"
 Cohesion: 0.13
 Nodes (14): _api, canAdd, detail, FamilyListResult, fromJson, list, maxMembers, _member (+6 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.14
-Nodes (14): ../../../core/config/api_config.dart, package:webview_flutter/webview_flutter.dart, build, _controller, createState, _error, initState, InvoiceScreen (+6 more)
+Cohesion: 0.15
+Nodes (13): package:webview_flutter/webview_flutter.dart, build, _controller, createState, _error, initState, InvoiceScreen, _InvoiceScreenState (+5 more)
 
 ### Community 54 - "Community 54"
 Cohesion: 0.14
@@ -406,40 +421,40 @@ Cohesion: 0.14
 Nodes (13): IconData, ../theme/app_colors.dart, VoidCallback, actionLabel, AppEmptyState, AppErrorState, build, icon (+5 more)
 
 ### Community 58 - "Community 58"
-Cohesion: 0.14
-Nodes (13): _api, detail, DoctorsRepository, fromJson, items, max, saved, SavedDoctors (+5 more)
+Cohesion: 0.15
+Nodes (12): _api, detail, fromJson, items, max, saved, SavedDoctors, search (+4 more)
 
 ### Community 59 - "Community 59"
 Cohesion: 0.15
 Nodes (12): 02 — User Flows, 10. Offline & recovery flows, 1. First launch & auth, 2. Find doctor & book, 3. Manage appointments, 4. Video consultation, 5. Digital health locker, 6. Family members (+4 more)
 
 ### Community 60 - "Community 60"
-Cohesion: 0.19
-Nodes (13): _int, int?, ApiFailure, ApiResult, ApiSuccess, error, isLoginRequired, message (+5 more)
+Cohesion: 0.18
+Nodes (10): bool get, _int, int?, error, isLoginRequired, message, ok, parseEnvelope (+2 more)
 
 ### Community 61 - "Community 61"
-Cohesion: 0.17
-Nodes (11): ../../../core/storage/session_storage.dart, ../../../core/theme/app_assets.dart, build, _controller, createState, dispose, _finish, _index (+3 more)
+Cohesion: 0.15
+Nodes (21): appVersionLabelProvider, authRepositoryProvider, apiClientProvider, sessionStorageProvider, _submit, _open, _continue, _logout (+13 more)
 
 ### Community 62 - "Community 62"
-Cohesion: 0.10
-Nodes (20): app.dart, ../../../core/widgets/app_icon.dart, ../../../core/widgets/app_scaffold.dart, ../../../core/widgets/app_ui.dart, ../data/doctors_providers.dart, ../data/doctors_repository.dart, Doctor, main (+12 more)
+Cohesion: 0.12
+Nodes (16): app.dart, ../../../core/theme/app_colors.dart, Doctor, main, package:flutter/material.dart, package:go_router/go_router.dart, build, _controller (+8 more)
 
 ### Community 63 - "Community 63"
 Cohesion: 0.18
 Nodes (10): Color, dart:math, AppGlyph, AppIcon, build, color, glyph, paint (+2 more)
 
 ### Community 64 - "Community 64"
-Cohesion: 0.18
-Nodes (10): dart:async, _api, AppUpdateRepository, check, info, platform, ../domain/app_update.dart, package:flutter/foundation.dart (+2 more)
+Cohesion: 0.20
+Nodes (9): dart:async, _api, AppUpdateRepository, check, info, platform, ../domain/app_update.dart, package:package_info_plus/package_info_plus.dart (+1 more)
 
 ### Community 65 - "Community 65"
-Cohesion: 0.14
-Nodes (12): ../../../core/network/api_client.dart, ../../../core/network/api_result.dart, _api, AppointmentsRepository, home, list, read, _api (+4 more)
+Cohesion: 0.15
+Nodes (12): ../../../core/network/api_client.dart, _api, AppointmentsRepository, home, list, _api, QueueRepository, status (+4 more)
 
 ### Community 66 - "Community 66"
-Cohesion: 0.18
-Nodes (10): dart:typed_data, add, _api, detail, file, list, _parseItem, _parseItems (+2 more)
+Cohesion: 0.14
+Nodes (12): dart:typed_data, add, _api, detail, file, list, _parseItem, _parseItems (+4 more)
 
 ### Community 67 - "Community 67"
 Cohesion: 0.18
@@ -482,8 +497,8 @@ Cohesion: 0.20
 Nodes (9): kApiBaseUrl, kCartTokenKey, kLabsEnabled, kOnboardingDoneKey, kSessionTokenKey, kSkipWhatsAppOtp, kTestPhoneKey, kTestSessionKey (+1 more)
 
 ### Community 77 - "Community 77"
-Cohesion: 0.10
-Nodes (27): ../../../core/theme/app_colors.dart, authRepositoryProvider, ../data/auth_providers.dart, sessionStorageProvider, _checkout, _open, build, _continue (+19 more)
+Cohesion: 0.12
+Nodes (16): ../../../core/config/api_config.dart, core/push/push_service.dart, ../../../core/theme/app_assets.dart, ../data/auth_providers.dart, build, createState, dispose, _error (+8 more)
 
 ### Community 78 - "Community 78"
 Cohesion: 0.13
@@ -494,8 +509,8 @@ Cohesion: 0.22
 Nodes (8): email, firstName, fromJson, id, name, Patient, phone, String?
 
 ### Community 80 - "Community 80"
-Cohesion: 0.08
-Nodes (26): pointsSummaryProvider, PointsBalance, PointsLot, package:share_plus/share_plus.dart, PointsSummary, balance, _BalanceCard, build (+18 more)
+Cohesion: 0.09
+Nodes (22): PointsBalance, PointsLot, PointsSummary, balance, _BalanceCard, _content, createState, friendStatusLabel (+14 more)
 
 ### Community 81 - "Community 81"
 Cohesion: 0.40
@@ -542,8 +557,8 @@ Cohesion: 0.40
 Nodes (5): Auth — `auth.php`, `GET ?action=me`  *(Bearer optional)*, `POST ?action=logout`  *(Bearer)*, `POST ?action=send_otp`, `POST ?action=verify_otp`
 
 ### Community 93 - "Community 93"
-Cohesion: 0.33
-Nodes (6): Family — `family.php`, `GET ?action=detail&id=12`  *(Bearer)* → `{ member }` (owner-scoped; foreign id → 404), `GET ?action=list`  *(Bearer)*, `GET ?action=list`  *(Bearer)*, `POST ?action=remove`  *(Bearer)* — Body `{ "member_id": 12 }`., `POST ?action=save`  *(Bearer)* — create **and** update
+Cohesion: 0.29
+Nodes (7): Family — `family.php`, `GET ?action=detail&id=12`  *(Bearer)* → `{ member }` (owner-scoped; foreign id → 404), `GET ?action=list`  *(Bearer)*, `GET ?action=list`  *(Bearer)*, `GET ?action=list`  *(Bearer)*, `POST ?action=remove`  *(Bearer)* — Body `{ "member_id": 12 }`., `POST ?action=save`  *(Bearer)* — create **and** update
 
 ### Community 94 - "Community 94"
 Cohesion: 0.40
@@ -558,28 +573,36 @@ Cohesion: 0.50
 Nodes (3): Last sync, Screen map, Updated in this project
 
 ### Community 97 - "Community 97"
-Cohesion: 0.50
-Nodes (4): Appointments — `appointments.php`, `GET ?action=list`  *(Bearer)*, `POST ?action=book`  *(Bearer)* — **the unified booking call**, `POST ?action=track`  *(Bearer optional)* — Body `{ "doctor_id":123, "type":"view"|"call" }`
+Cohesion: 0.33
+Nodes (6): Appointments — `appointments.php`, ⚠️ Booking changed on 2026-11-30: see [doc 15 §2](./15-api-updates-2026-11.md), `GET ?action=list`  *(Bearer)*, `POST ?action=book`  *(Bearer)* — request an appointment (mode `request` only), `POST ?action=book`  *(Bearer)* — **the unified booking call**, `POST ?action=track`  *(Bearer optional)* — Body `{ "doctor_id":123, "type":"view"|"call" }`
 
 ### Community 98 - "Community 98"
-Cohesion: 0.40
-Nodes (5): `GET ?action=list` · `GET ?action=detail&id=` · `GET ?action=file&id=`  *(Bearer)*, Lab reports — `lab_reports.php`, `POST ?action=add`  *(Bearer)* — **multipart/form-data**, `POST ?action=add`  *(Bearer)* — **multipart/form-data**, `POST ?action=remove`  *(Bearer)* — Body `{ "id": 8 }`.
+Cohesion: 0.33
+Nodes (6): `GET ?action=list` · `GET ?action=detail&id=` · `GET ?action=file&id=`  *(Bearer)*, Lab reports — `lab_reports.php`, `POST ?action=add`  *(Bearer)* — **multipart/form-data**, `POST ?action=add`  *(Bearer)* — **multipart/form-data**, `POST ?action=add`  *(Bearer)* — **multipart/form-data**, `POST ?action=remove`  *(Bearer)* — Body `{ "id": 8 }`.
+
+### Community 99 - "Community 99"
+Cohesion: 0.60
+Nodes (3): FlutterEngine, FlutterEngine, GeneratedPluginRegistrant
 
 ### Community 101 - "Community 101"
-Cohesion: 0.10
-Nodes (20): ../data/queue_providers.dart, QueueAppointment, QueueInfo, appointment, appointmentId, build, _ClinicCard, _clock (+12 more)
+Cohesion: 0.11
+Nodes (17): ../data/queue_providers.dart, QueueInfo, appointment, appointmentId, build, _ClinicCard, _clock, createState (+9 more)
+
+### Community 102 - "Community 102"
+Cohesion: 0.40
+Nodes (3): FlutterEngine, MainActivity, FlutterActivity
 
 ### Community 105 - "Community 105"
 Cohesion: 0.33
 Nodes (7): ConsumerWidget, cartCountProvider, build, _ShellNavBar, _ProfileCard, CartButton, FloatingCartBar
 
 ### Community 109 - "Community 109"
-Cohesion: 0.09
-Nodes (24): appUpdateRepositoryProvider, ../data/app_update_repository.dart, AppUpdateGate, _AppUpdateGateState, build, _check, _checking, child (+16 more)
+Cohesion: 0.08
+Nodes (25): appUpdateRepositoryProvider, ../data/app_update_repository.dart, AppUpdateGate, _AppUpdateGateState, build, _check, _checking, child (+17 more)
 
 ### Community 110 - "Community 110"
-Cohesion: 0.11
-Nodes (18): ../data/profile_providers.dart, ../domain/patient_profile.dart, PatientProfile, build, _bytes, _cache, createState, didUpdateWidget (+10 more)
+Cohesion: 0.03
+Nodes (59): Future, ../network/api_result.dart, package:firebase_core/firebase_core.dart, package:firebase_messaging/firebase_messaging.dart, package:flutter_local_notifications/flutter_local_notifications.dart, allowed, _api, appointments (+51 more)
 
 ### Community 111 - "Community 111"
 Cohesion: 0.13
@@ -589,34 +612,114 @@ Nodes (14): actionable, AppUpdateInfo, fromJson, _int, kind, latestBuild, latest
 Cohesion: 0.67
 Nodes (3): CustomPainter, _TabIconPainter, _GlyphPainter
 
+### Community 123 - "Community 123"
+Cohesion: 0.04
+Nodes (52): author, avatarUrl, body, canSave, _capitalise, copyWith, coverUrl, difficulty (+44 more)
+
 ### Community 125 - "Community 125"
-Cohesion: 0.15
-Nodes (13): storeRepositoryProvider, _load, _lookupPin, _makeDefault, _remove, _save, _load, _submit (+5 more)
+Cohesion: 0.11
+Nodes (18): storeRepositoryProvider, _load, _lookupPin, _makeDefault, _remove, _save, _load, _CancelItemsSheet (+10 more)
 
 ### Community 132 - "Community 132"
-Cohesion: 0.25
-Nodes (8): ../data/store_repository.dart, ../domain/store_models.dart, createState, initState, _result, WishlistScreen, _WishlistScreenState, shop_widgets.dart
+Cohesion: 0.10
+Nodes (22): healthTipsRepositoryProvider, HealthTipType, _load, _toggleSave, createState, dispose, _failure, _hasMore (+14 more)
+
+### Community 133 - "Community 133"
+Cohesion: 0.11
+Nodes (23): pointsEntryVisibleProvider, build, _content, build, build, build, build, _sections (+15 more)
+
+### Community 134 - "Community 134"
+Cohesion: 0.10
+Nodes (20): HealthTip, HealthTipAuthor, package:share_plus/share_plus.dart, author, _Avatar, build, busy, createState (+12 more)
+
+### Community 135 - "Community 135"
+Cohesion: 0.11
+Nodes (17): Map, package:eclinicpro_patient/core/network/api_client.dart, package:eclinicpro_patient/core/network/providers.dart, package:eclinicpro_patient/core/storage/session_storage.dart, package:eclinicpro_patient/features/health_tips/domain/health_tip.dart, package:eclinicpro_patient/features/health_tips/presentation/health_tip_detail_screen.dart, package:eclinicpro_patient/features/health_tips/presentation/health_tips_screen.dart, package:eclinicpro_patient/features/health_tips/presentation/saved_health_tips_screen.dart (+9 more)
+
+### Community 136 - "Community 136"
+Cohesion: 0.15
+Nodes (13): ../../../core/network/api_result.dart, ../../../core/widgets/app_ui.dart, ../data/health_tips_repository.dart, read, ../domain/points_models.dart, health_tip_card.dart, ApiFailure, ApiResult (+5 more)
 
 ### Community 137 - "Community 137"
 Cohesion: 0.40
 Nodes (5): CartController, CartState, Notifier, ThemeModeNotifier, ThemeMode
 
+### Community 139 - "Community 139"
+Cohesion: 0.17
+Nodes (11): HealthTipCard, build, _Cover, HealthTipCardTile, HealthTipMiniTile, height, _KindPill, label (+3 more)
+
+### Community 140 - "Community 140"
+Cohesion: 0.18
+Nodes (10): package:flutter/foundation.dart, clearLocalData, clearShownNotifications, deleteFcmToken, run, serverLogout, SignOutSequence, SignOutStep (+2 more)
+
+### Community 141 - "Community 141"
+Cohesion: 0.20
+Nodes (9): 15 — API updates (2026-11-30): start here for the new app, 1. Changes that affect the current app, 2. Booking: `appointments.php`, 3. Account: `account.php` + `profile.php` (Bearer), 4. App settings: `config.php` (public), 5. Other additions, 6. Full endpoint list, 7. App rules (security and app stores) (+1 more)
+
+### Community 142 - "Community 142"
+Cohesion: 0.22
+Nodes (9): build, createState, initState, _prefs, PushSettingsSection, _PushSettingsSectionState, _saving, _set (+1 more)
+
+### Community 143 - "Community 143"
+Cohesion: 0.25
+Nodes (7): 14 — Wellness Hub API reference (patient app), 1. Recipes, exercises, tips, videos — `health_tips.php` (doc 13, extended), 2. Everything else — `wellness.php`, 3. Suggested screens (later), Comment item, Event card (lists), Event detail (`event`)
+
+### Community 144 - "Community 144"
+Cohesion: 0.25
+Nodes (7): 16 — Push notifications, 1. Setup (once), 2. API: `push.php` (Bearer), 3. What gets sent, 4. App rules, 5. Server tests (test account only), 6. Fixing problems
+
+### Community 145 - "Community 145"
+Cohesion: 0.29
+Nodes (6): client, configuration_version, project_info, project_id, project_number, storage_bucket
+
+### Community 146 - "Community 146"
+Cohesion: 0.29
+Nodes (6): _api, detail, HealthTipsRepository, list, saved, ../domain/health_tip.dart
+
+### Community 147 - "Community 147"
+Cohesion: 0.33
+Nodes (5): package:eclinicpro_patient/core/format/format.dart, package:eclinicpro_patient/features/shop/domain/store_models.dart, package:flutter_test/flutter_test.dart, main, main
+
+### Community 148 - "Community 148"
+Cohesion: 0.29
+Nodes (6): package:eclinicpro_patient/core/theme/app_theme.dart, package:eclinicpro_patient/features/app_update/domain/app_update.dart, package:eclinicpro_patient/features/app_update/presentation/app_update_gate.dart, PopScope, main, _optional
+
+### Community 149 - "Community 149"
+Cohesion: 0.29
+Nodes (6): package:eclinicpro_patient/features/appointments/domain/appointment.dart, package:eclinicpro_patient/features/family/domain/family_member.dart, package:eclinicpro_patient/features/profile/domain/patient_profile.dart, package:eclinicpro_patient/features/queue/domain/queue_status.dart, package:eclinicpro_patient/features/records/domain/medical_record.dart, main
+
+### Community 150 - "Community 150"
+Cohesion: 0.40
+Nodes (4): package:eclinicpro_patient/app.dart, package:eclinicpro_patient/core/theme/app_assets.dart, package:flutter/widgets.dart, main
+
+### Community 151 - "Community 151"
+Cohesion: 0.50
+Nodes (3): package:eclinicpro_patient/core/push/push_service.dart, package:eclinicpro_patient/core/push/sign_out.dart, main
+
+### Community 152 - "Community 152"
+Cohesion: 0.67
+Nodes (3): @visibleForTesting, channelIdFor, routeFor
+
+### Community 153 - "Community 153"
+Cohesion: 0.67
+Nodes (3): pointsSummaryProvider, build, PointsScreen
+
 ## Knowledge Gaps
-- **1537 isolated node(s):** `allow`, `allow`, `SBFrame`, `SBDebugger`, `flutter_export_environment.sh script` (+1532 more)
+- **1734 isolated node(s):** `allow`, `allow`, `project_number`, `project_id`, `storage_bucket` (+1729 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `_` connect `Community 5` to `Community 9`, `Community 58`, `Community 62`, `Community 63`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Why does `_int` connect `Community 60` to `Community 0`, `Community 2`, `Community 3`, `Community 101`, `Community 6`, `Community 7`, `Community 9`, `Community 10`, `Community 11`, `Community 12`, `Community 14`, `Community 21`, `Community 29`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
-- **Why does `_` connect `Community 71` to `Community 62`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
-- **What connects `allow`, `allow`, `SBFrame` to the rest of the system?**
-  _1538 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `_` connect `Community 5` to `Community 9`, `Community 58`, `Community 62`, `Community 63`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `ApiClient` connect `Community 65` to `Community 64`, `Community 66`, `Community 37`, `Community 13`, `Community 110`, `Community 17`, `Community 146`, `Community 52`, `Community 58`, `Community 31`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **What connects `allow`, `allow`, `project_number` to the rest of the system?**
+  _1735 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.009259259259259259 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**

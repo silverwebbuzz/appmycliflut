@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_result.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_mode_provider.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -18,6 +19,7 @@ import '../../profile/data/profile_repository.dart';
 import '../../profile/presentation/profile_avatar.dart';
 import '../../shop/data/cart_controller.dart';
 import '../../shop/data/points_providers.dart';
+import 'push_settings_section.dart';
 
 /// More tab — profile, family, shop and health shortcuts, settings, sign-out.
 ///
@@ -100,11 +102,21 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     );
     if (!ok) return;
 
-    // Revoke the server session first; local data is wiped either way.
-    if (await ref.read(sessionStorageProvider).hasToken()) {
-      await ref.read(authRepositoryProvider).logout();
+    // Doc 16 §4.5 order: push unregister → deleteToken → server logout →
+    // local data + notifications on screen. Each step runs even if one fails.
+    final storage = ref.read(sessionStorageProvider);
+    bool hasSession;
+    try {
+      hasSession = await storage.hasToken();
+    } catch (_) {
+      hasSession = false;
     }
-    await ref.read(sessionStorageProvider).clearAllSession();
+    await PushService.instance.signOut(
+      api: ref.read(apiClientProvider),
+      hasServerSession: hasSession,
+      serverLogout: () => ref.read(authRepositoryProvider).logout(),
+      clearLocalData: storage.clearAllSession,
+    );
     ProfileAvatar.evict();
     ref.invalidate(cartControllerProvider);
     ref.invalidate(pointsSummaryProvider);
@@ -170,8 +182,17 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
               ),
               AppGroupRow(
                 label: 'Saved doctors',
-                last: true,
                 onTap: () => context.push('/saved-doctors'),
+              ),
+              AppGroupRow(
+                label: 'Health tips',
+                sub: 'Recipes, exercises & everyday habits',
+                onTap: () => context.push('/health-tips'),
+              ),
+              AppGroupRow(
+                label: 'Saved health tips',
+                last: true,
+                onTap: () => context.push('/health-tips/saved'),
               ),
             ],
           ),
@@ -224,6 +245,8 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 ),
             ],
           ),
+
+          const PushSettingsSection(),
 
           const AppSectionLabel('Legal'),
           AppGroup(

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/format/format.dart';
 import '../../../core/network/api_result.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_ui.dart';
 import '../data/cart_controller.dart';
@@ -131,6 +132,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     context.pushReplacement(
       '/shop/orders/${order.orderNo}?pay=${outcome.result.name}',
     );
+    // First order: explain, then ask for notification permission.
+    PushService.instance.askAfterFirstAction(PushAsk.order);
   }
 
   @override

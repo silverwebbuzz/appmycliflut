@@ -1,5 +1,8 @@
 # 11 — Mobile API Reference (v1, as built)
 
+> **Read [doc 15](./15-api-updates-2026-11.md) with this one.** It has everything that
+> changed or was added on 2026-11-30, and the full endpoint list.
+
 **This is the frozen contract.** These endpoints exist in the backend today at
 `~/myclinic/api/mobile/v1/*.php` and are the ones to code the Flutter app
 against. Every route is a thin adapter over the same `ecp_*` functions the
@@ -66,9 +69,10 @@ Body: `{ "phone": "9374249829", "intent": "signin"|"signup"|"" }`
 
 ```json
 { "ok": true, "phone": "+919374249829", "mode": "live",
-  "exists": true, "name_hint": "Ravi", "dev_code": null }
+  "exists": true, "name_hint": null, "dev_code": null }
 ```
 - `exists` → app knows whether to ask for a name on the next step.
+- `name_hint` is always `null` since 2026-11-30 (it revealed a person's name from their number).
 - `dev_code` is the OTP **only in dev mode** (`mode:"dev"`); `null` in live.
 - Errors: `phone_required`(400), `account_not_found`(404), `account_exists`(409),
   `invalid_phone`(400), `resend_too_soon`/`otp_locked`(429), `db_unavailable`(503).
@@ -176,7 +180,11 @@ Errors: `doctor_id_required`(400), `limit_reached`(409, includes `"limit":5`).
 - **Lead item** (`kind:"lead"` / pending): request to an unclaimed clinic that
   hasn't been confirmed. Shape from `_patient_shape_lead()`.
 
-### `POST ?action=book`  *(Bearer)* — **the unified booking call**
+### ⚠️ Booking changed on 2026-11-30: see [doc 15 §2](./15-api-updates-2026-11.md)
+Call `booking_options` first. Joined clinics need `slots` + `book_slot`; `book` now
+returns `409 use_slot_booking` for them. `book` below is only for mode `request`.
+
+### `POST ?action=book`  *(Bearer)* — request an appointment (mode `request` only)
 Body: `{ "doctor_id":123, "preferred_date":"2026-07-14",
 "preferred_time":"17:30", "reason":"Back pain" }`
 ```json
@@ -188,16 +196,18 @@ Body: `{ "doctor_id":123, "preferred_date":"2026-07-14",
   should show `message` verbatim (it already reflects quota/quiet outcomes).
 - `sms_status` ∈ `sent | suppressed_quota | suppressed_quiet | suppressed_paused
   | not_applicable`.
-- Rules enforced (same as web): date within **next 7 days**, not in past; **max 5
-  requests/hour** per patient.
+- Rules enforced (same as web): for doctors who haven't joined, **weekdays only, from
+  tomorrow, up to 14 days ahead**; **max 5 requests/hour** per patient. Use the days
+  and times from `booking_options`.
 - Errors: `doctor_id_required`, `date_required`, `time_required`,
-  `date_in_past`, `date_out_of_window` (all 400), `too_many_requests`(429).
+  `date_in_past`, `date_out_of_window`, `today_not_allowed`, `weekend_not_allowed`,
+  `invalid_date`, `invalid_time` (all 400), `not_found`(404), `use_slot_booking`(409),
+  `too_many_requests`(429).
 
 ### `POST ?action=track`  *(Bearer optional)* — Body `{ "doctor_id":123, "type":"view"|"call" }`
 Lightweight analytics event. `{ "ok": true, "sms_status": … }`.
 
-> **v1 scope:** booking = request/lead for *all* doctors (matches web). Confirmed
-> slot booking, **cancel**, **reschedule**, **video**, and **patient payments**
+> **Scope:** time-slot booking was added on 2026-11-30 (doc 15). **Cancel**, **reschedule**, **video**, and **patient payments**
 > are not built yet — see doc 10 §7 for the backend build list.
 
 ---
@@ -342,8 +352,8 @@ emergency contact, medical notes, lifestyle, photo. **Everything is optional**
 except `name`, which may be updated but never blanked.
 
 > ⚠️ **Primary phone is READ-ONLY here** (`phone_editable:false`). It is the
-> verified, unique account key; changing it runs through the OTP flow on the
-> **web** endpoint, which v1 does not expose. Sending `phone` to `save` is
+> verified, unique account key. To change it, use `phone_send_otp` then
+> `phone_verify` (added 2026-11-30, doc 15 §3). Sending `phone` to `save` is
 > silently ignored, not an error.
 
 ### `GET ?action=get`  *(Bearer)* → `{ profile, options }`
@@ -600,9 +610,8 @@ final dio = Dio(BaseOptions(
 ```
 - **DO send** `Authorization: Bearer <token>` (from secure storage) on every call
   once the token exists. Public calls (search/detail) work without it.
-- **DO NOT attach a cookie jar** (`dio_cookie_manager`). The server accepts a
-  cookie as a fallback, but the app must authenticate purely by Bearer so login
-  state is explicit and reinstall-safe. No cookies in the app.
+- **DO NOT attach a cookie jar** (`dio_cookie_manager`). Since
+  2026-11-30 this API **ignores cookies**: only the Bearer header counts.
 - POST bodies: `Content-Type: application/json`, JSON-encoded.
 - **Except uploads.** `prescriptions.php?action=add`, `lab_reports.php?action=add`
   and `profile.php?action=photo` are **`multipart/form-data`** (`FormData`), with
@@ -623,7 +632,8 @@ final dio = Dio(BaseOptions(
 - On app launch (Splash), call `/auth.php?action=me` with the stored token:
   `patient != null` → Home; `patient == null` or `401` → Onboarding/Login.
 - Logout: call `/auth.php?action=logout`, then wipe token + any cached PHI.
-- No refresh endpoint in v1 (30-day rolling session; a 401 = re-login).
+- No refresh endpoint is needed: using the app renews the 30-day session (1 year at
+  most). A 401 = sign in again.
 
 ### 6. Content NOT on this base URL
 Blogs and today's health tip come from the **separate WordPress REST API**

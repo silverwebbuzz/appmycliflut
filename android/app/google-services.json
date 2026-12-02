@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "707989658676",
+    "project_id": "eclinicpro-swb",
+    "storage_bucket": "eclinicpro-swb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:707989658676:android:85a0fce81f946f9eb87e61",
+        "android_client_info": {
+          "package_name": "com.eclinicpro.eclinicpro_patient"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEmRMoDl4nyM7t4y6BjQUazQMUmeePgtY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

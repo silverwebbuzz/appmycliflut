@@ -12,6 +12,9 @@ import '../../features/doctors/presentation/doctor_detail_screen.dart';
 import '../../features/doctors/presentation/doctors_search_screen.dart';
 import '../../features/doctors/presentation/saved_doctors_screen.dart';
 import '../../features/family/presentation/family_member_screen.dart';
+import '../../features/health_tips/presentation/health_tip_detail_screen.dart';
+import '../../features/health_tips/presentation/health_tips_screen.dart';
+import '../../features/health_tips/presentation/saved_health_tips_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/labs/presentation/labs_screen.dart';
 import '../../features/more/presentation/more_screen.dart';
@@ -141,6 +144,23 @@ GoRouter createAppRouter() {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
           return DoctorDetailScreen(doctorId: id);
         },
+      ),
+      // Health Tips. `saved` is matched before `:slug`.
+      GoRoute(
+        path: '/health-tips',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const HealthTipsScreen(),
+      ),
+      GoRoute(
+        path: '/health-tips/saved',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SavedHealthTipsScreen(),
+      ),
+      GoRoute(
+        path: '/health-tips/:slug',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) =>
+            HealthTipDetailScreen(slug: state.pathParameters['slug'] ?? ''),
       ),
       GoRoute(
         path: '/saved-doctors',

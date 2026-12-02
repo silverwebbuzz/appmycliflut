@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/push/push_service.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'features/app_update/presentation/app_update_gate.dart';
 
 class EClinicProApp extends StatelessWidget {
-  EClinicProApp({super.key});
+  EClinicProApp({super.key}) {
+    PushService.instance.attachRouter(_router);   // tapped notifications open a screen
+  }
 
   final _router = createAppRouter();
 

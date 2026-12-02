@@ -25,6 +25,10 @@ This folder is the source of truth for what we will build before writing Flutter
 | 10 | [Backend API Mapping](./10-backend-api-mapping.md) | Maps the app's needs onto the real eClinicPro PHP APIs, flags gaps, prioritised backend build list |
 | 11 | [Mobile API Reference](./11-mobile-api-reference.md) | **Frozen v1 contract — code the app against this.** The built `/api/mobile/v1` façade: exact request/response JSON + curl smoke tests |
 | 12 | [Store API Reference](./12-store-api-reference.md) | Shop tab: the eClinicPro Store (marketplace) endpoints — catalog, guest cart, checkout + Razorpay, orders/returns/invoices, wishlist |
+| 13 | [Health Tips API](./13-health-tips-api-reference.md) | Recipes, exercises, tips and videos |
+| 14 | [Wellness API](./14-wellness-api-reference.md) | Camps, events, creators, search, comments, alerts |
+| 15 | [**API updates, Nov 2026**](./15-api-updates-2026-11.md) | **Start here for the new app:** changed and new endpoints, full endpoint list, app-store and security rules, server test list |
+| 16 | [**Push notifications**](./16-push-notifications.md) | Firebase setup, `push.php`, message types, app rules, server tests |
 
 ---
 
