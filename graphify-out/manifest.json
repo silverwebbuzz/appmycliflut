@@ -1,6 +1,6 @@
 {
   "/Users/apple/appmycliflut/android/app/build.gradle.kts": {
-    "mtime": 1798702011.4335485,
+    "mtime": 1798708733.2345371,
     "ast_hash": "9a8547926e8434a58d460d406e675e18",
     "semantic_hash": ""
   },
@@ -10,7 +10,7 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/kotlin/com/eclinicpro/eclinicpro_patient/MainActivity.kt": {
-    "mtime": 1798702008.5243993,
+    "mtime": 1798708733.241726,
     "ast_hash": "8751d48d61751e039a8acb63ab3ec833",
     "semantic_hash": ""
   },
@@ -25,32 +25,32 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/settings.gradle.kts": {
-    "mtime": 1798702008.5742123,
+    "mtime": 1798708733.2876382,
     "ast_hash": "e531de556aea92e8272fffeac5110b69",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/design/ios-frame.jsx": {
-    "mtime": 1798702008.6196995,
+    "mtime": 1798708733.3348095,
     "ast_hash": "6da939543e70e48b202355746c930d92",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/design/support.js": {
-    "mtime": 1798702008.621187,
+    "mtime": 1798708733.3360374,
     "ast_hash": "951ae391b8ae72ef12e671c2fad23353",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework/Package.swift": {
-    "mtime": 1798702045.2863288,
+    "mtime": 1798712081.0393581,
     "ast_hash": "0be97e7c440958734803cc9f1f14cd7f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework/Sources/FlutterFramework/FlutterFramework.swift": {
-    "mtime": 1798702045.2804534,
+    "mtime": 1798712081.0288665,
     "ast_hash": "e6366d8685ad56268730656aa0a6e00c",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift": {
-    "mtime": 1798702045.2906647,
+    "mtime": 1798712081.0498395,
     "ast_hash": "1f9a553c4c0fcf180f797bc218a751d6",
     "semantic_hash": ""
   },
@@ -75,12 +75,12 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json": {
-    "mtime": 1798702008.8914597,
+    "mtime": 1798708733.554881,
     "ast_hash": "c870f277d0c83d1af12f8dc2d368879a",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json": {
-    "mtime": 1798702008.9253473,
+    "mtime": 1798708733.5847142,
     "ast_hash": "0827e8a9ba504cc1db6605cbd01fc656",
     "semantic_hash": ""
   },
@@ -110,27 +110,27 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/app.dart": {
-    "mtime": 1798702008.9350972,
+    "mtime": 1798708733.5922134,
     "ast_hash": "4a1c0b5b99fe40b9595d88862575ee30",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/config/api_config.dart": {
-    "mtime": 1798702008.9384007,
+    "mtime": 1798708733.5932224,
     "ast_hash": "7191ee1e2d940a61c8d084db509175f8",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/files/file_actions.dart": {
-    "mtime": 1798702084.5878239,
+    "mtime": 1798708733.5940816,
     "ast_hash": "9ff33c7ccdc9188b606d1c0c659ecda4",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/format/format.dart": {
-    "mtime": 1798702008.940467,
+    "mtime": 1798708733.5953214,
     "ast_hash": "a20629ada7e46cad3667b992dcdbcd1f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/network/api_client.dart": {
-    "mtime": 1798702008.941248,
+    "mtime": 1798708733.5963328,
     "ast_hash": "1c9b235aadc0fb863abc60d28a23cbf9",
     "semantic_hash": ""
   },
@@ -140,77 +140,77 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/network/providers.dart": {
-    "mtime": 1798702011.435674,
+    "mtime": 1798708733.5972621,
     "ast_hash": "76772bcf283702c7e609c3c3298d2a7e",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/router/app_router.dart": {
-    "mtime": 1798702011.4383543,
+    "mtime": 1798708733.6008472,
     "ast_hash": "e7c451264da20648d89259a6387f6354",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/storage/session_storage.dart": {
-    "mtime": 1798702008.9449296,
+    "mtime": 1798708733.6024616,
     "ast_hash": "735e8d381391f47f105d078d100ac65f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/theme/app_assets.dart": {
-    "mtime": 1798702008.9461443,
+    "mtime": 1798708733.6039252,
     "ast_hash": "02912b83d565b152dd0c75ce96d3f353",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/theme/app_colors.dart": {
-    "mtime": 1798702008.9474144,
+    "mtime": 1798708733.6049056,
     "ast_hash": "5103c240abfd92c129ec9293992eafeb",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/theme/app_theme.dart": {
-    "mtime": 1798702008.9484317,
+    "mtime": 1798708733.6056924,
     "ast_hash": "d3db63629d2329fedc36e1903740ea77",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/theme/theme_mode_provider.dart": {
-    "mtime": 1798702008.951209,
+    "mtime": 1798708733.6063921,
     "ast_hash": "c37609e0904c47487a364c243c8752ff",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/widgets/app_icon.dart": {
-    "mtime": 1798702008.952068,
+    "mtime": 1798708733.6072075,
     "ast_hash": "bed63f729fdee7b17ca8b1febfd0e1bf",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/widgets/app_scaffold.dart": {
-    "mtime": 1798702008.953216,
+    "mtime": 1798708733.6083567,
     "ast_hash": "81fb4609db4e7ee09cd9ae02665dc7c4",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/widgets/app_states.dart": {
-    "mtime": 1798702008.9548001,
+    "mtime": 1798708733.609194,
     "ast_hash": "b8e965afcaa24d9b0d7cf89ebfd6cf90",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/widgets/app_ui.dart": {
-    "mtime": 1798702008.9556015,
+    "mtime": 1798708733.6098027,
     "ast_hash": "d0204a1def73c3ef7d72cadbc47d4590",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/appointments/data/appointments_repository.dart": {
-    "mtime": 1798702008.960602,
+    "mtime": 1798708733.6193683,
     "ast_hash": "9442cb57c7dd7138e274a4ae3bd46c10",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/appointments/domain/appointment.dart": {
-    "mtime": 1798702008.9622946,
+    "mtime": 1798708733.6201777,
     "ast_hash": "fba5e92cf93608b12a1bfeb6433d0fca",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/appointments/presentation/appointments_screen.dart": {
-    "mtime": 1798702008.9633822,
+    "mtime": 1798708733.6210494,
     "ast_hash": "032d32bc34a276fde7521c08b2c2e399",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/appointments/presentation/book_appointment_screen.dart": {
-    "mtime": 1798702008.9653263,
+    "mtime": 1798708733.6225145,
     "ast_hash": "3debf3243287b4af4ddf17423e8467b9",
     "semantic_hash": ""
   },
@@ -220,7 +220,7 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/auth/data/auth_repository.dart": {
-    "mtime": 1798702011.4400477,
+    "mtime": 1798708733.627366,
     "ast_hash": "f4ccb3250f3ce0c6cf473f34642c27d8",
     "semantic_hash": ""
   },
@@ -230,272 +230,272 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/auth/presentation/login_screen.dart": {
-    "mtime": 1798702011.4418166,
+    "mtime": 1798708733.6336393,
     "ast_hash": "05dba4d3c9942d3ffdd9cca13d46a300",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/auth/presentation/otp_screen.dart": {
-    "mtime": 1798702011.4407868,
+    "mtime": 1798708733.6349492,
     "ast_hash": "5d92365b66a69d5340bf038f0fa170b5",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/auth/presentation/splash_screen.dart": {
-    "mtime": 1798702011.4411626,
+    "mtime": 1798708733.6361184,
     "ast_hash": "d8640d55a3a851a77a824244e5321a48",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/doctors/data/doctors_providers.dart": {
-    "mtime": 1798702008.9748309,
+    "mtime": 1798708733.6390285,
     "ast_hash": "ae7655ddf636a5dea4f58f284440459a",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/doctors/data/doctors_repository.dart": {
-    "mtime": 1798702008.975809,
+    "mtime": 1798708733.6405768,
     "ast_hash": "8ca50fbe42b891e570d29517150ea081",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/doctors/domain/doctor.dart": {
-    "mtime": 1798702008.9769192,
+    "mtime": 1798708733.6420088,
     "ast_hash": "1e76915842870aa80fa76a712d72d81f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/doctors/presentation/doctor_detail_screen.dart": {
-    "mtime": 1798702008.9784455,
+    "mtime": 1798708733.6437566,
     "ast_hash": "93e198be3301074b83cc07b606c0845e",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/doctors/presentation/doctors_search_screen.dart": {
-    "mtime": 1798702008.9790483,
+    "mtime": 1798708733.6468961,
     "ast_hash": "9aa9a1dd2db30734c52758d89da1c2a0",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/doctors/presentation/saved_doctors_screen.dart": {
-    "mtime": 1798702008.9793906,
+    "mtime": 1798708733.6498764,
     "ast_hash": "fd7f6abbd9c8ac4e684a55b7e565965c",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/doctors/presentation/widgets/doctor_card.dart": {
-    "mtime": 1798702008.9799213,
+    "mtime": 1798708733.6507828,
     "ast_hash": "67b3ac6037e215bd47f4c07801b39682",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/family/data/family_providers.dart": {
-    "mtime": 1798702008.981197,
+    "mtime": 1798708733.65177,
     "ast_hash": "45733e4e58ec7afef271173ed70d146e",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/family/data/family_repository.dart": {
-    "mtime": 1798702008.982261,
+    "mtime": 1798708733.652453,
     "ast_hash": "6e41126e1efed0672e485440baa0a068",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/family/domain/family_member.dart": {
-    "mtime": 1798702008.983325,
+    "mtime": 1798708733.6533282,
     "ast_hash": "7c80e849cec00d995db5dfd66108e010",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/family/presentation/family_member_screen.dart": {
-    "mtime": 1798702008.9839208,
+    "mtime": 1798708733.653818,
     "ast_hash": "e58585b9a8b55da9bb79141750c435b2",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/home/presentation/home_screen.dart": {
-    "mtime": 1798702008.991651,
+    "mtime": 1798708733.6598856,
     "ast_hash": "4394b736da600b59f40328bf498ece6d",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/labs/presentation/labs_screen.dart": {
-    "mtime": 1798702008.992693,
+    "mtime": 1798708733.6611676,
     "ast_hash": "53e218a572ac15059f7f6bb229e6a320",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/more/presentation/more_screen.dart": {
-    "mtime": 1798702011.439158,
+    "mtime": 1798708733.6636207,
     "ast_hash": "2cc356ec8c226d30ecb2280e13a361ed",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/onboarding/presentation/onboarding_screen.dart": {
-    "mtime": 1798702008.9963086,
+    "mtime": 1798708733.6652613,
     "ast_hash": "b424d5b5adb032250791f35f1b31447c",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/profile/data/profile_providers.dart": {
-    "mtime": 1798702008.997344,
+    "mtime": 1798708733.666363,
     "ast_hash": "47a85d3d5f83ba67d5c5ab951031a13e",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/profile/data/profile_repository.dart": {
-    "mtime": 1798702008.9983816,
+    "mtime": 1798708733.667032,
     "ast_hash": "f1f89bee9ef01435003e9e9b82c271c4",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/profile/domain/patient_profile.dart": {
-    "mtime": 1798702009.0000236,
+    "mtime": 1798708733.6678705,
     "ast_hash": "a094c0d69f3781253198ff6db9c141bc",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/profile/presentation/profile_avatar.dart": {
-    "mtime": 1798702009.0009828,
+    "mtime": 1798708733.6682498,
     "ast_hash": "8382cad8f68fa20b7a69285e0d9074a6",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/profile/presentation/profile_edit_screen.dart": {
-    "mtime": 1798702009.001594,
+    "mtime": 1798708733.6687047,
     "ast_hash": "93f2dd3faa183fedbdb0affe0a3af8a9",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/queue/data/queue_providers.dart": {
-    "mtime": 1798702009.0027926,
+    "mtime": 1798708733.6694522,
     "ast_hash": "068d32f635159dcffaf779d714e8b178",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/queue/data/queue_repository.dart": {
-    "mtime": 1798702009.003652,
+    "mtime": 1798708733.6698568,
     "ast_hash": "8bea52b4966cf519302a7a66393eb456",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/queue/domain/queue_status.dart": {
-    "mtime": 1798702009.0048559,
+    "mtime": 1798708733.6708076,
     "ast_hash": "7a9909c70ff27792b7689e2cae52f978",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/queue/presentation/queue_screen.dart": {
-    "mtime": 1798702009.005721,
+    "mtime": 1798708733.671446,
     "ast_hash": "eb5b7b8fdfcb93dffa0079052899cdb2",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/records/data/records_providers.dart": {
-    "mtime": 1798702009.006825,
+    "mtime": 1798708733.672648,
     "ast_hash": "84beab5544f307046791232ce394ff0e",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/records/data/records_repository.dart": {
-    "mtime": 1798702009.0078878,
+    "mtime": 1798708733.6737077,
     "ast_hash": "458a9b49d8dd90ef2504e4d4d3aa5f65",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/records/domain/medical_record.dart": {
-    "mtime": 1798702009.0088177,
+    "mtime": 1798708733.674603,
     "ast_hash": "56aec1f7bc078c1e27feeefd6eaba4aa",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/records/presentation/record_detail_screen.dart": {
-    "mtime": 1798702009.0095785,
+    "mtime": 1798708733.6751847,
     "ast_hash": "801b5c0fa7a7ac251ce8486b2584fcf5",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/records/presentation/record_form_screen.dart": {
-    "mtime": 1798702009.0101037,
+    "mtime": 1798708733.6755419,
     "ast_hash": "7a211acb38de523610e0e750b236db3f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/records/presentation/records_screen.dart": {
-    "mtime": 1798702009.0106304,
-    "ast_hash": "0902a408cacb963856f1f66a82561567",
+    "mtime": 1798711555.6902626,
+    "ast_hash": "8ed60a24eb7ffd77791ff45757e5dee0",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shell/presentation/main_shell.dart": {
-    "mtime": 1798702009.011855,
+    "mtime": 1798708733.676716,
     "ast_hash": "f7fea07986e1959fcde5520cc71829b7",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/data/cart_controller.dart": {
-    "mtime": 1798702009.0127928,
+    "mtime": 1798708733.6777217,
     "ast_hash": "66e36935b0b979f6ff6bc207e6235a44",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/data/payment_flow.dart": {
-    "mtime": 1798702009.0134113,
+    "mtime": 1798708733.6787634,
     "ast_hash": "6985f0c0c6278a284660021eb122c927",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/data/store_repository.dart": {
-    "mtime": 1798702009.015109,
+    "mtime": 1798708733.6807103,
     "ast_hash": "aaf6edecdfad3456e099f710ff9e45de",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/domain/store_models.dart": {
-    "mtime": 1798702009.0176182,
+    "mtime": 1798708733.682306,
     "ast_hash": "01f571737c360b4bb4b9072a85022e2f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/address_screens.dart": {
-    "mtime": 1798702009.0185792,
+    "mtime": 1798708733.6829762,
     "ast_hash": "de087267138557c02c5149d652a0dc4a",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/cart_screen.dart": {
-    "mtime": 1798702009.0190942,
+    "mtime": 1798708733.6833103,
     "ast_hash": "655d89a0e5d3b2a022f106f0589c1d87",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/checkout_screen.dart": {
-    "mtime": 1798702009.019712,
+    "mtime": 1798708733.6836784,
     "ast_hash": "1e0f8ca44a586b434e351caa00ab5cf2",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/invoice_screen.dart": {
-    "mtime": 1798702009.020522,
+    "mtime": 1798708733.684018,
     "ast_hash": "7e238d6cbd06702fc9af52d3ee7fa367",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/listing_screen.dart": {
-    "mtime": 1798702009.0211532,
+    "mtime": 1798708733.6843946,
     "ast_hash": "3e8284587b5441d16549cdc036637153",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/order_detail_screen.dart": {
-    "mtime": 1798702009.0215724,
+    "mtime": 1798708733.6847124,
     "ast_hash": "02cfb88ae66f3ee362be731a55fcfb80",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/orders_screen.dart": {
-    "mtime": 1798702009.02228,
+    "mtime": 1798708733.6851647,
     "ast_hash": "1257197fedc2e479f51568f5c659a966",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/product_screen.dart": {
-    "mtime": 1798702009.0234046,
+    "mtime": 1798708733.6863961,
     "ast_hash": "ba92f0279b6ed3f4b0770cf8c5b42ee5",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/shop_screen.dart": {
-    "mtime": 1798702009.0240178,
-    "ast_hash": "508345cc75089f5f34c2128e5ff47e5e",
+    "mtime": 1798711555.6989527,
+    "ast_hash": "5195d92030d4e1fcc82f55b41e0f106a",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/shop_widgets.dart": {
-    "mtime": 1798702009.0247083,
+    "mtime": 1798708733.6876342,
     "ast_hash": "2d501a6e789cd3c7f41572e52f7dccc7",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/wishlist_screen.dart": {
-    "mtime": 1798702009.0253081,
+    "mtime": 1798708733.6880312,
     "ast_hash": "79ced82df46e72009653b102166766cf",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/main.dart": {
-    "mtime": 1798702009.026673,
+    "mtime": 1798708733.6890373,
     "ast_hash": "5aea8d737e5a9a64870c97d8b5884c28",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/api_contract_test.dart": {
-    "mtime": 1798702009.0327468,
+    "mtime": 1798708733.6920407,
     "ast_hash": "0946fec9feb5ad9a37767fa3591049a7",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/store_contract_test.dart": {
-    "mtime": 1798702009.0404942,
+    "mtime": 1798708733.7071033,
     "ast_hash": "e312216ed64a455a6bb59a41c076b31b",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/widget_test.dart": {
-    "mtime": 1798702009.0412176,
+    "mtime": 1798708733.7082567,
     "ast_hash": "5dc5dda8308efac86bbc85a48cadca52",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/web/manifest.json": {
-    "mtime": 1798702009.0428472,
+    "mtime": 1798708733.7107096,
     "ast_hash": "d1dd2ecb4ff1321271b3833984dab895",
     "semantic_hash": ""
   },
@@ -560,27 +560,27 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/11-mobile-api-reference.md": {
-    "mtime": 1798702008.6111152,
+    "mtime": 1798708733.3220332,
     "ast_hash": "0dc102b3cb1cdd4be154cbb965663050",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/12-store-api-reference.md": {
-    "mtime": 1798702008.6118467,
+    "mtime": 1798708733.3230362,
     "ast_hash": "6f98141319522ac40436a76a4c5c595d",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/README.md": {
-    "mtime": 1798702008.616204,
+    "mtime": 1798708733.3323505,
     "ast_hash": "c929131fbbdf4ced80be3f5204999ab4",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/design/Patient App.dc.html": {
-    "mtime": 1798702008.618257,
+    "mtime": 1798708733.3332949,
     "ast_hash": "0100b359bfa758de63df62121b6f51bc",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/design/github.md": {
-    "mtime": 1798702008.619009,
+    "mtime": 1798708733.334159,
     "ast_hash": "81c3bb91bcb6bd96e097f8d8003eee70",
     "semantic_hash": ""
   },
@@ -590,37 +590,37 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/pubspec.yaml": {
-    "mtime": 1798702009.0312166,
+    "mtime": 1798708733.6912243,
     "ast_hash": "87c57aed2bbf9b2eb3f83cb69c4a35f9",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/web/index.html": {
-    "mtime": 1798702009.041814,
+    "mtime": 1798708733.7098389,
     "ast_hash": "833f5a844e63e1ec2fd126db69cd35e1",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
-    "mtime": 1798702008.5609326,
+    "mtime": 1798708733.279534,
     "ast_hash": "738ae933fcc3b422af0e82c30aa5ad0d",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
-    "mtime": 1798702008.5619414,
+    "mtime": 1798708733.2801871,
     "ast_hash": "53234a01a836f9a14d76c215d27ae4b0",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
-    "mtime": 1798702008.5627434,
+    "mtime": 1798708733.2809043,
     "ast_hash": "2b4df643f3ee838f0bb32d4146b9bad3",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
-    "mtime": 1798702008.5637305,
+    "mtime": 1798708733.2818074,
     "ast_hash": "137bf17e2cf75e13a91178deba035c41",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
-    "mtime": 1798702008.5656173,
+    "mtime": 1798708733.2830195,
     "ast_hash": "39ed5e249482b6565184a8162e01c8e5",
     "semantic_hash": ""
   },
@@ -685,92 +685,92 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png": {
-    "mtime": 1798702008.8980694,
+    "mtime": 1798708733.5600092,
     "ast_hash": "e0f4d592d49f523d3b30135f1888dbda",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png": {
-    "mtime": 1798702008.9000525,
+    "mtime": 1798708733.5609531,
     "ast_hash": "4ec847dc4716ceeac7c2c1fad34b6ed7",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png": {
-    "mtime": 1798702008.9009657,
+    "mtime": 1798708733.5629933,
     "ast_hash": "eb6b92079676f73932d6812384da5be3",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png": {
-    "mtime": 1798702008.9021938,
+    "mtime": 1798708733.5645056,
     "ast_hash": "786d19cc99a2b40705a7ea5c07520527",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png": {
-    "mtime": 1798702008.9028409,
+    "mtime": 1798708733.5654085,
     "ast_hash": "48374a2f97cc652bbf1c2021f70b1a23",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png": {
-    "mtime": 1798702008.9042034,
+    "mtime": 1798708733.5662298,
     "ast_hash": "b4b0a463b669d4817941bec1684ee4ab",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png": {
-    "mtime": 1798702008.9051647,
+    "mtime": 1798708733.5672014,
     "ast_hash": "3c26a69c31a7f1a5571448b12c50df6f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png": {
-    "mtime": 1798702008.9059544,
+    "mtime": 1798708733.5682888,
     "ast_hash": "eb6b92079676f73932d6812384da5be3",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png": {
-    "mtime": 1798702008.9071267,
+    "mtime": 1798708733.569377,
     "ast_hash": "b66c771e3b7407276b8a6803afcb5966",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png": {
-    "mtime": 1798702008.9086063,
+    "mtime": 1798708733.5706205,
     "ast_hash": "ebc6aabf5e4f2f3123b44564fd894880",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png": {
-    "mtime": 1798702008.9122744,
+    "mtime": 1798708733.5749044,
     "ast_hash": "ebc6aabf5e4f2f3123b44564fd894880",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png": {
-    "mtime": 1798702008.9154181,
+    "mtime": 1798708733.5767217,
     "ast_hash": "a020b1fa312b510b00a341d608965b8c",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png": {
-    "mtime": 1798702008.918883,
+    "mtime": 1798708733.5793288,
     "ast_hash": "600c39ae3c120c8e6a1e3b0cc6b9b0b4",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png": {
-    "mtime": 1798702008.9210768,
+    "mtime": 1798708733.5801923,
     "ast_hash": "5b5812044a87cb990f2d3f261cd2cdf2",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png": {
-    "mtime": 1798702008.922308,
+    "mtime": 1798708733.5814793,
     "ast_hash": "e6c1004a73525fb5fac684e2dc916128",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png": {
-    "mtime": 1798702008.926193,
+    "mtime": 1798708733.5858233,
     "ast_hash": "c2b7a48554729df2cd52dee6b04a9762",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png": {
-    "mtime": 1798702008.927186,
+    "mtime": 1798708733.5873153,
     "ast_hash": "b63706ad3c7f31c3ab6b7b929eb593b6",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png": {
-    "mtime": 1798702008.9290617,
+    "mtime": 1798708733.5889478,
     "ast_hash": "6aa36080fc78842a1025c0e76d5830be",
     "semantic_hash": ""
   },
@@ -850,413 +850,488 @@
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/.claude/settings.json": {
-    "mtime": 1798702008.5146933,
+    "mtime": 1798708733.2335668,
     "ast_hash": "0c6d15e1c66e82bb8c7d5710460b05d2",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/app_update/data/app_update_repository.dart": {
-    "mtime": 1798702008.9573183,
+    "mtime": 1798708733.6157248,
     "ast_hash": "facfbb4bbd39385499f0decbe34b8994",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/app_update/domain/app_update.dart": {
-    "mtime": 1798702008.958594,
+    "mtime": 1798708733.6175327,
     "ast_hash": "92f362f931999527229b19a67de57a54",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/app_update/presentation/app_update_gate.dart": {
-    "mtime": 1798702008.9596238,
+    "mtime": 1798708733.6186092,
     "ast_hash": "85b280bfd638e5610fcae8f68997dcc8",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/app_update_test.dart": {
-    "mtime": 1798702009.0338578,
+    "mtime": 1798708733.6927478,
     "ast_hash": "16a2fba5f9bee1b9b5d50c528a7f1cae",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/LaunchBackground.imageset/Contents.json": {
-    "mtime": 1798702008.9233353,
+    "mtime": 1798708733.582477,
     "ast_hash": "b5f36b5cc2eecbd74b7cfcb6a89fe6d1",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-hdpi/android12splash.png": {
-    "mtime": 1798702008.5260632,
+    "mtime": 1798708733.243002,
     "ast_hash": "9cc964e7ed89527a0394fa150348f793",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-hdpi/ic_launcher_foreground.png": {
-    "mtime": 1798702008.5274427,
+    "mtime": 1798708733.2437875,
     "ast_hash": "3f888c07895bcd9a62e67a5ae6ef11a2",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-hdpi/splash.png": {
-    "mtime": 1798702008.5285466,
+    "mtime": 1798708733.2448869,
     "ast_hash": "eb71b9aaa5606dfc703509bc43b6c6cf",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-mdpi/android12splash.png": {
-    "mtime": 1798702008.5300426,
+    "mtime": 1798708733.2460663,
     "ast_hash": "4e35ac6a4b467c8b7f6882f5760463bc",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-mdpi/ic_launcher_foreground.png": {
-    "mtime": 1798702008.5313053,
+    "mtime": 1798708733.2469027,
     "ast_hash": "e07680b9252615f5c34a5950f5ac32c7",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-mdpi/splash.png": {
-    "mtime": 1798702008.5322497,
+    "mtime": 1798708733.2475421,
     "ast_hash": "c2b7a48554729df2cd52dee6b04a9762",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-night-hdpi/android12splash.png": {
-    "mtime": 1798702008.533626,
+    "mtime": 1798708733.248372,
     "ast_hash": "9cc964e7ed89527a0394fa150348f793",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-night-mdpi/android12splash.png": {
-    "mtime": 1798702008.5351305,
+    "mtime": 1798708733.2491078,
     "ast_hash": "4e35ac6a4b467c8b7f6882f5760463bc",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-night-xhdpi/android12splash.png": {
-    "mtime": 1798702008.5370471,
+    "mtime": 1798708733.2500248,
     "ast_hash": "430abe9d2e3aa8f4b6761f84c83d824b",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-night-xxhdpi/android12splash.png": {
-    "mtime": 1798702008.539191,
+    "mtime": 1798708733.251952,
     "ast_hash": "3edc764842ee8c36f7c1aa8661f07b7f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-night-xxxhdpi/android12splash.png": {
-    "mtime": 1798702008.5410917,
+    "mtime": 1798708733.2541876,
     "ast_hash": "2843b1d19701dc0afbc1d51c59d663e6",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-v21/background.png": {
-    "mtime": 1798702008.5416715,
+    "mtime": 1798708733.255508,
     "ast_hash": "4af5a1940a3f6de9e9cdb2d6281bb515",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-xhdpi/android12splash.png": {
-    "mtime": 1798702008.5430212,
+    "mtime": 1798708733.2587082,
     "ast_hash": "430abe9d2e3aa8f4b6761f84c83d824b",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-xhdpi/ic_launcher_foreground.png": {
-    "mtime": 1798702008.5437474,
+    "mtime": 1798708733.2595434,
     "ast_hash": "97547d64e7ba57b941d1289f1307ff8a",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-xhdpi/splash.png": {
-    "mtime": 1798702008.54447,
+    "mtime": 1798708733.2602437,
     "ast_hash": "b63706ad3c7f31c3ab6b7b929eb593b6",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-xxhdpi/android12splash.png": {
-    "mtime": 1798702008.5460947,
+    "mtime": 1798708733.261724,
     "ast_hash": "3edc764842ee8c36f7c1aa8661f07b7f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-xxhdpi/ic_launcher_foreground.png": {
-    "mtime": 1798702008.546946,
+    "mtime": 1798708733.2626085,
     "ast_hash": "3c277dd03d71022d1ebeb072a2ca9995",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-xxhdpi/splash.png": {
-    "mtime": 1798702008.5485227,
+    "mtime": 1798708733.2648642,
     "ast_hash": "6aa36080fc78842a1025c0e76d5830be",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-xxxhdpi/android12splash.png": {
-    "mtime": 1798702008.5513206,
+    "mtime": 1798708733.2669125,
     "ast_hash": "2843b1d19701dc0afbc1d51c59d663e6",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png": {
-    "mtime": 1798702008.552468,
+    "mtime": 1798708733.2684345,
     "ast_hash": "38115078cf8eb64661783895f32824e7",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable-xxxhdpi/splash.png": {
-    "mtime": 1798702008.5552535,
+    "mtime": 1798708733.2699726,
     "ast_hash": "64ecf35d08ac334e473d5bbd0298198f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/src/main/res/drawable/background.png": {
-    "mtime": 1798702008.556352,
+    "mtime": 1798708733.271092,
     "ast_hash": "4af5a1940a3f6de9e9cdb2d6281bb515",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/assets/images/brand/app_icon_1024.png": {
-    "mtime": 1798702008.6049097,
+    "mtime": 1798708733.3151684,
     "ast_hash": "ea56e2264de73f01e97fc9148765a5cb",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/assets/images/brand/app_icon_512.png": {
-    "mtime": 1798702008.6070213,
+    "mtime": 1798708733.317165,
     "ast_hash": "f5f04e6bce3406d598bec8e858689379",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/assets/images/brand/app_icon_foreground.png": {
-    "mtime": 1798702008.6091087,
+    "mtime": 1798708733.3192313,
     "ast_hash": "8b7af987c08754af0696c687355794fe",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-50x50@1x.png": {
-    "mtime": 1798702008.9093466,
+    "mtime": 1798708733.571469,
     "ast_hash": "ea7920adf0ec2e23b73ef5d7e0f11d56",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-50x50@2x.png": {
-    "mtime": 1798702008.9098473,
+    "mtime": 1798708733.5720916,
     "ast_hash": "a31239d4e0afe230b245350f37beb237",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-57x57@1x.png": {
-    "mtime": 1798702008.9107358,
+    "mtime": 1798708733.5730405,
     "ast_hash": "89ef0a6fcaf256954e9bafaae6adf90e",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-57x57@2x.png": {
-    "mtime": 1798702008.911279,
+    "mtime": 1798708733.573903,
     "ast_hash": "e41367e776d6a3a5593d293526a4233b",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-72x72@1x.png": {
-    "mtime": 1798702008.9164503,
+    "mtime": 1798708733.5773458,
     "ast_hash": "e97ab8922be1663a466d1ecf4528b7ea",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-72x72@2x.png": {
-    "mtime": 1798702008.917215,
+    "mtime": 1798708733.5782225,
     "ast_hash": "1c59624ff0328ee26b02cdb8de3e31ea",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png": {
-    "mtime": 1798702008.924,
+    "mtime": 1798708733.5835369,
     "ast_hash": "4af5a1940a3f6de9e9cdb2d6281bb515",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/data/points_providers.dart": {
-    "mtime": 1798702009.0140495,
+    "mtime": 1798708733.6797745,
     "ast_hash": "651f2254847dd253bc6368f5e0aefaaa",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/domain/points_models.dart": {
-    "mtime": 1798702009.0165873,
+    "mtime": 1798708733.681656,
     "ast_hash": "a73ec91464856254952df5072924fdf9",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/shop/presentation/points_screen.dart": {
-    "mtime": 1798702009.0228071,
+    "mtime": 1798708733.6857162,
     "ast_hash": "2a52e6837d82669feca292a7fff5e2e6",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/points_test.dart": {
-    "mtime": 1798702009.03717,
+    "mtime": 1798708733.7036402,
     "ast_hash": "f8d3382f54121809793862f8f0cdc7b2",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/format_test.dart": {
-    "mtime": 1798702009.0360985,
+    "mtime": 1798708733.702045,
     "ast_hash": "1f41cae82ce2017eb9cb86c8bdeb4860",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/android/app/google-services.json": {
-    "mtime": 1798702008.5173867,
+    "mtime": 1798708733.2350595,
     "ast_hash": "ef8f8d9ca742f9a76ceeea994f74d072",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/push/push_service.dart": {
-    "mtime": 1798702008.9429924,
+    "mtime": 1798708733.5990186,
     "ast_hash": "97b0d12726e7f6cbea29a4db29748222",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/push/sign_out.dart": {
-    "mtime": 1798702008.9435668,
+    "mtime": 1798708733.5996618,
     "ast_hash": "cf55aa941c6e565991aed5ab0f752560",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/health_tips/data/health_tips_repository.dart": {
-    "mtime": 1798702008.9848027,
+    "mtime": 1798708733.6546643,
     "ast_hash": "85e8a0757dd46fda6be65464dea3cd97",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/health_tips/domain/health_tip.dart": {
-    "mtime": 1798702008.9861372,
+    "mtime": 1798708733.6554906,
     "ast_hash": "d8416dcd545d432beb485508d6a130e1",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/health_tips/presentation/health_tip_card.dart": {
-    "mtime": 1798702008.9885433,
+    "mtime": 1798708733.6565726,
     "ast_hash": "cd442ade0f9a18282c91c57abcd9b769",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/health_tips/presentation/health_tip_detail_screen.dart": {
-    "mtime": 1798702008.9890792,
+    "mtime": 1798708733.657435,
     "ast_hash": "37e0dd3f93488686e09dea4e5c25dac6",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/health_tips/presentation/health_tips_screen.dart": {
-    "mtime": 1798702008.989579,
+    "mtime": 1798708733.658324,
     "ast_hash": "96de1c23e128ed31f9ae19c6e6272140",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/health_tips/presentation/saved_health_tips_screen.dart": {
-    "mtime": 1798702008.9899437,
+    "mtime": 1798708733.6586847,
     "ast_hash": "b58fa8ee58df0c90d1036d6078c6d86b",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/more/presentation/push_settings_section.dart": {
-    "mtime": 1798702008.9954057,
+    "mtime": 1798708733.6641302,
     "ast_hash": "db4b73c94d41ddfcb904a1ee4f57b7af",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/health_tips_test.dart": {
-    "mtime": 1798702009.0365827,
+    "mtime": 1798708733.7026691,
     "ast_hash": "0d97c46396624d821784d019242da8a1",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/push_route_test.dart": {
-    "mtime": 1798702009.0383372,
+    "mtime": 1798708733.7045562,
     "ast_hash": "496172e3ca7c956bd977fde11695e0a4",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/13-health-tips-api-reference.md": {
-    "mtime": 1798702008.6123636,
+    "mtime": 1798708733.3240829,
     "ast_hash": "eefe2369d6ac1b8ec616b717f0e5747b",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/14-wellness-api-reference.md": {
-    "mtime": 1798702008.6129751,
+    "mtime": 1798708733.3263922,
     "ast_hash": "968beb39dec71318d0639ff6374b7946",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/15-api-updates-2026-11.md": {
-    "mtime": 1798702008.613878,
+    "mtime": 1798708733.3303576,
     "ast_hash": "791bbe9e02f02dccd3d5aad2dabd61b3",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/document/16-push-notifications.md": {
-    "mtime": 1798702008.6148572,
+    "mtime": 1798708733.3312335,
     "ast_hash": "c480da4b43cbf6624d1fb009b6977848",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/.vscode/launch.json": {
-    "mtime": 1798702008.5152671,
+    "mtime": 1798708733.2339337,
     "ast_hash": "da73f3b3db7a5785cf12478a2dfd984f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/config/emulator.json": {
-    "mtime": 1798702008.609734,
+    "mtime": 1798708733.3202057,
     "ast_hash": "e65340257cb7cf10271b024531b56b17",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/config/phone.json": {
-    "mtime": 1798702008.6099489,
+    "mtime": 1798708733.320597,
     "ast_hash": "b62cb14d6ef9bdc403f35349ce4706b5",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/config/production.json": {
-    "mtime": 1798702008.6101978,
+    "mtime": 1798708733.3208532,
     "ast_hash": "50fb5c2f511f4b179a44be97de346b28",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/core/push/push_permission_screen.dart": {
-    "mtime": 1798702008.942524,
+    "mtime": 1798708733.5983768,
     "ast_hash": "07815701a6476b3370457a4228b4e5d1",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/account/data/account_repository.dart": {
-    "mtime": 1798702011.2978103,
+    "mtime": 1798708733.6125057,
     "ast_hash": "e6f4c48b9375a16d14625d253b199009",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/account/presentation/delete_account_screen.dart": {
-    "mtime": 1798702011.308081,
+    "mtime": 1798708733.6139448,
     "ast_hash": "6df5b5c08883ea5f744e132d27935be2",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/appointments/presentation/reschedule_sheet.dart": {
-    "mtime": 1798702008.9662366,
+    "mtime": 1798708733.6232107,
     "ast_hash": "5ebf4c2a88e087c2481d679242673574",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/appointments/presentation/slot_booking_view.dart": {
-    "mtime": 1798702008.9670885,
+    "mtime": 1798708733.6237798,
     "ast_hash": "6a91c43c8e724107e15064e2b28128bb",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/doctors/data/doctor_location.dart": {
-    "mtime": 1798702011.4374785,
+    "mtime": 1798708733.6374135,
     "ast_hash": "41bf217d8beff27ea62f369181f1720b",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/doctors/presentation/city_picker_sheet.dart": {
-    "mtime": 1798702008.9775264,
+    "mtime": 1798708733.6428878,
     "ast_hash": "f1d63a8edc04d08bdeee85bad3c59f15",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/home/presentation/dashboard_widgets.dart": {
-    "mtime": 1798702008.9905684,
+    "mtime": 1798708733.6591942,
     "ast_hash": "dd4c4f201f548ca4c30cb74df5904fd7",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/more/presentation/help_screen.dart": {
-    "mtime": 1798702008.993459,
+    "mtime": 1798708733.6621742,
     "ast_hash": "5748f06850f08d4ce4ccb811a9968381",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/lib/features/more/presentation/logout_action.dart": {
-    "mtime": 1798702011.4365878,
+    "mtime": 1798708733.6629262,
     "ast_hash": "cb0daf722635c4a8754810b08ca37103",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/bookings_test.dart": {
-    "mtime": 1798702009.0344865,
+    "mtime": 1798708733.6935241,
     "ast_hash": "a864217fe92f7bdb3c6b1cf8077734d8",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/dashboard_test.dart": {
-    "mtime": 1798702009.034926,
+    "mtime": 1798708733.6940265,
     "ast_hash": "fa4c41acde2bc716adef8a6dec927ac4",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/delete_account_test.dart": {
-    "mtime": 1798702011.4576464,
+    "mtime": 1798708733.7004318,
     "ast_hash": "6fb9aced1e74c437e6ce42d0c189250f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/doctors_city_test.dart": {
-    "mtime": 1798702009.035397,
+    "mtime": 1798708733.7009554,
     "ast_hash": "b68b600c628b3f57e66cdf242fed6263",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/push_permission_screen_test.dart": {
-    "mtime": 1798702009.03777,
+    "mtime": 1798708733.7040694,
     "ast_hash": "c0fadb78524eeccb7cd59fc03edc8b0e",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/test/required_fields_test.dart": {
-    "mtime": 1798702009.039167,
+    "mtime": 1798708733.7049448,
     "ast_hash": "050fe6db52562ee58889a2595dd1d4d2",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/tool/create_upload_key.sh": {
-    "mtime": 1798702011.3301926,
+    "mtime": 1798708733.709099,
     "ast_hash": "e608bca59cd00b3096410699c7e27d4f",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/assets/fonts/OFL-JetBrainsMono.txt": {
-    "mtime": 1798702008.5931656,
+    "mtime": 1798708733.3035808,
     "ast_hash": "2025a2ee80175b15561a8232e67d74d5",
     "semantic_hash": ""
   },
   "/Users/apple/appmycliflut/assets/images/banner_ayurveda.png": {
-    "mtime": 1798702008.599103,
+    "mtime": 1798708733.3094177,
     "ast_hash": "34945b451325d761b8a9ef1c637d4e99",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/tool/store_listing/capture_test.dart": {
+    "mtime": 1798712037.9259994,
+    "ast_hash": "cd5152c124b786e82d286005ab8451fd",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/tool/store_listing/flatten.swift": {
+    "mtime": 1798711677.0355685,
+    "ast_hash": "5131e380bfdd2ebc9ce7924baf33ee39",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/tool/store_listing/make_video.swift": {
+    "mtime": 1798711555.829117,
+    "ast_hash": "9f6004bb8a1d3c1a13a9919914366735",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/listing_text.md": {
+    "mtime": 1798712037.947797,
+    "ast_hash": "b1492fd9d0f250c4a17b46c4cc29a27d",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/play_console_answers.md": {
+    "mtime": 1798712037.9607885,
+    "ast_hash": "36f9ed70dfb11ffc40f2cfcb01621434",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/app_icon_512.png": {
+    "mtime": 1798712060.8498273,
+    "ast_hash": "d7a218e5bf44d2d4f91ec8dc45d14fb6",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/feature_graphic_1024x500.png": {
+    "mtime": 1798712068.5771072,
+    "ast_hash": "716e248b5f9b6c881303cc279737ab16",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/phone_screenshots/1_home.png": {
+    "mtime": 1798712068.9389641,
+    "ast_hash": "970f54455e25c7dbbbf0f5e27c711861",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/phone_screenshots/2_find_doctors.png": {
+    "mtime": 1798712069.2640462,
+    "ast_hash": "9f2064d7e0005ef8e6cfd9d83055976b",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/phone_screenshots/3_book.png": {
+    "mtime": 1798712069.5776877,
+    "ast_hash": "79d07c0b6717a74580f9819d2609cda9",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/phone_screenshots/4_live_queue.png": {
+    "mtime": 1798712069.8954887,
+    "ast_hash": "85c11a1b1599837ede4c1c53b812b761",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/phone_screenshots/5_records.png": {
+    "mtime": 1798712070.3414881,
+    "ast_hash": "2e77fa3db1e4d3e1f03af15df41a210e",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/phone_screenshots/6_family.png": {
+    "mtime": 1798712070.6454177,
+    "ast_hash": "1026fe7a6377cb812ed4dac2f0f65848",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/phone_screenshots/7_health_tips.png": {
+    "mtime": 1798712070.9488876,
+    "ast_hash": "f3edfdade390c9447ddc3ae3f554007d",
+    "semantic_hash": ""
+  },
+  "/Users/apple/appmycliflut/store_listing/eclinicpro_promo_1080p.mp4": {
+    "mtime": 1798711967.3824644,
+    "ast_hash": "5d3aca2b1459af5004cca43583a61e79",
     "semantic_hash": ""
   }
 }

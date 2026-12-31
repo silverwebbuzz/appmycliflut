@@ -65,7 +65,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
             actions: const [CartButton()],
             header: AppSearchBar(
               controller: _search,
-              hint: 'Search medicines, vitamins, devices',
+              hint: 'Search skin care, vitamins, devices',
               onSubmitted: _runSearch,
             ),
             children: [

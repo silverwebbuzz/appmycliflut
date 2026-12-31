@@ -483,7 +483,7 @@ class _RxCard extends StatelessWidget {
             children: [
               Expanded(
                 child: AppPrimaryButton(
-                  label: 'Order Medicines',
+                  label: 'Visit Store',
                   compact: true,
                   onPressed: () => context.go('/shop'),
                 ),
