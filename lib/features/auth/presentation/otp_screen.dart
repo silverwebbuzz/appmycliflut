@@ -158,7 +158,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     setState(() => _loading = false);
 
     switch (result) {
-      case ApiSuccess():
+      case ApiSuccess(:final value):
+        if (value.deletionCancelled) {
+          showAppSnack(
+            context,
+            'Welcome back. Your account won’t be deleted.',
+          );
+        }
         context.go('/home');
         // A notification tapped while signed out opens now.
         PushService.instance.openPendingIfAny();
@@ -182,6 +188,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       'expired' => 'Code expired. Request a new one below.',
       'no_code_issued' => 'No code was sent. Request a new one below.',
       'too_many_attempts' => 'Too many attempts. Please wait and try again.',
+      'account_disabled' =>
+        'This account is closed. Please contact support.',
       'network_error' => message ?? 'Check your internet connection.',
       _ => message ?? 'Could not verify. Please try again.',
     };

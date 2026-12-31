@@ -77,6 +77,35 @@ Future<PickedFile?> pickPhoto({ImageSource source = ImageSource.gallery}) async 
   return PickedFile(path: x.path, name: x.name);
 }
 
+/// Deletes medical files left in the app's temporary folder: opened
+/// prescriptions and reports, photos and PDFs picked for upload, and cached
+/// pictures. Called whenever the session ends. Never throws.
+///
+/// Phones only: there the folder belongs to this app. On a computer (where
+/// tests run) it is the folder every program shares, so it must not be touched.
+Future<void> clearTemporaryFiles() async {
+  if (!Platform.isAndroid && !Platform.isIOS) return;
+  try {
+    await clearFilesIn(await getTemporaryDirectory());
+  } catch (_) {
+    // Nothing to clear, or the folder can't be read.
+  }
+}
+
+/// The web view's own folders are left alone: it may be using them.
+@visibleForTesting
+Future<void> clearFilesIn(Directory dir) async {
+  await for (final entry in dir.list(followLinks: false)) {
+    final name = entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+    if (name.startsWith('WebView') || name.startsWith('org.chromium')) continue;
+    try {
+      await entry.delete(recursive: true);
+    } on FileSystemException {
+      // In use or already gone; the others still go.
+    }
+  }
+}
+
 /// Writes authed bytes to a temp file and opens it in the system viewer
 /// (PDF reader, gallery). Returns an error message, or null on success.
 Future<String?> openBytesExternally(Uint8List bytes, String fileName) async {

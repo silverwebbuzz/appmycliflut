@@ -300,6 +300,16 @@ const _kManualKey = 'ecp_doctors_city_manual';
 const _kGpsKey = 'ecp_doctors_city_gps';
 const _kPromptKey = 'ecp_doctors_location_prompt_done';
 
+/// Forgets the saved cities (account deletion). Never throws.
+Future<void> clearSavedDoctorLocation() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in const [_kManualKey, _kGpsKey, _kPromptKey]) {
+      await prefs.remove(key);
+    }
+  } catch (_) {}
+}
+
 class DoctorLocationNotifier extends Notifier<DoctorLocation> {
   @override
   DoctorLocation build() {

@@ -1,10 +1,17 @@
 import java.util.Base64
+import java.util.Properties
 
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
+}
+
+// Google Play upload key, made by tool/create_upload_key.sh. Not in Git.
+val keyPropsFile = rootProject.file("key.properties")
+val keyProps = Properties().apply {
+    if (keyPropsFile.exists()) keyPropsFile.inputStream().use { load(it) }
 }
 
 android {
@@ -30,7 +37,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Permanent once the app is on Google Play.
         applicationId = "com.eclinicpro.eclinicpro_patient"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -40,12 +47,34 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keyPropsFile.exists()) {
+            create("release") {
+                storeFile = file(keyProps.getProperty("storeFile"))
+                storePassword = keyProps.getProperty("storePassword")
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key, `flutter run --release` still works with
+            // the debug key, but a Play bundle is refused (see below).
+            signingConfig = signingConfigs.getByName(
+                if (keyPropsFile.exists()) "release" else "debug"
+            )
         }
+    }
+}
+
+// Google Play rejects debug-signed bundles, so stop before building one.
+gradle.taskGraph.whenReady {
+    if (!keyPropsFile.exists() && hasTask(":app:bundleRelease")) {
+        throw GradleException(
+            "No upload key: run  bash tool/create_upload_key.sh  first (android/key.properties is missing)."
+        )
     }
 }
 

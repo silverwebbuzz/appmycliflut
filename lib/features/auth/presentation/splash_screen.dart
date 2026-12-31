@@ -64,10 +64,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           if (!mounted) return;
           context.go(onboardingDone ? '/login' : '/onboarding');
         }
-      case ApiFailure(:final isLoginRequired):
-        if (isLoginRequired) {
-          await storage.clearToken();
+      case ApiFailure(:final error, :final isLoginRequired):
+        // Offline or a server problem: still signed in. Home shows what it
+        // can and offers a retry.
+        if (!isLoginRequired && error != 'account_disabled') {
+          context.go('/home');
+          PushService.instance.openPendingIfAny();
+          PushService.instance.onSignedIn(ref.read(apiClientProvider));
+          return;
         }
+        await storage.clearToken();
         if (!mounted) return;
         context.go(onboardingDone ? '/login' : '/onboarding');
     }

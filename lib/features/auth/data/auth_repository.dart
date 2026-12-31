@@ -138,17 +138,22 @@ class VerifyOtpResult {
     required this.token,
     required this.isNew,
     required this.patient,
+    this.deletionCancelled = false,
   });
 
   final String token;
   final bool isNew;
   final Patient patient;
 
+  /// Signing in stopped a pending account deletion.
+  final bool deletionCancelled;
+
   factory VerifyOtpResult.fromJson(Map<String, dynamic> json) {
     return VerifyOtpResult(
       token: (json['token'] ?? '').toString(),
       isNew: json['is_new'] == true,
       patient: Patient.fromJson(Map<String, dynamic>.from(json['patient'] as Map)),
+      deletionCancelled: json['deletion_cancelled'] == true,
     );
   }
 }

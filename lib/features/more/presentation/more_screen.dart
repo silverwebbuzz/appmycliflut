@@ -305,6 +305,22 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             ),
           ),
         ),
+        // Google Play and the App Store require this to be easy to find.
+        if (_profile is ApiSuccess<ProfileResult>) ...[
+          const SizedBox(height: 14),
+          AppGroup(
+            children: [
+              AppGroupRow(
+                glyph: AppGlyph.trash,
+                label: 'Delete account',
+                sub: 'Close your account and erase your data',
+                danger: true,
+                last: true,
+                onTap: () => context.push('/account/delete'),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

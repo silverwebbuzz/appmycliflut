@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../config/api_config.dart';
+import '../../features/account/presentation/delete_account_screen.dart';
 import '../../features/appointments/presentation/appointments_screen.dart';
 import '../../features/appointments/presentation/book_appointment_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
@@ -209,6 +210,11 @@ GoRouter createAppRouter() {
       ),
 
       // Profile & family.
+      GoRoute(
+        path: '/account/delete',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const DeleteAccountScreen(),
+      ),
       GoRoute(
         path: '/profile/edit',
         parentNavigatorKey: rootNavigatorKey,

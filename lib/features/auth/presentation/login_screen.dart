@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/api_config.dart';
 import '../../../core/network/api_result.dart';
@@ -89,6 +90,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         });
     }
   }
+
+  void _openLegal(String path) => launchUrl(
+        Uri.parse('https://eclinicpro.com/$path'),
+        mode: LaunchMode.externalApplication,
+      );
 
   String _friendlyError(String code, String? message) {
     return switch (code) {
@@ -264,6 +270,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       textAlign: TextAlign.center,
                       style: text.bodySmall,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'By continuing, you agree to our',
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 16,
+                      children: [
+                        AppLinkText(
+                          'Terms of use',
+                          onTap: () => _openLegal('terms'),
+                        ),
+                        AppLinkText(
+                          'Privacy policy',
+                          onTap: () => _openLegal('privacy-policy'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
