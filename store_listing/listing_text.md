@@ -2,15 +2,15 @@
 
 ## App name (30 characters at most)
 
-eClinicPro: Book Doctors
+eClinicPro: Health for All
 
 ## Short description (80 at most)
 
-Book doctor visits, follow your clinic token live and keep health records handy.
+Doctors, clinic visits, health records, tips and store for your whole family.
 
 ## Full description (4,000 at most)
 
-eClinicPro helps you and your family find a doctor, book a visit and keep your health records in one place.
+eClinicPro brings everyday health needs together for you and your family: find a doctor, book a visit, keep your health records, read health tips and shop for wellness products.
 
 FIND A DOCTOR
 Search by name, clinic or specialty. See the clinic's address, opening hours and directions before you go.
@@ -55,4 +55,4 @@ Welcome to eClinicPro. Find doctors, book visits, follow your token and keep you
 6. Profile screen with two family members added
 7. Health tips list with quick everyday habits
 
-Banner: eClinicPro logo with the words "Book doctors. Track your turn live."
+Banner: eClinicPro logo with the words "Health care for your whole family."

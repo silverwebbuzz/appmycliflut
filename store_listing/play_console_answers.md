@@ -18,7 +18,7 @@ Checked against the app's code and privacy policy. Google may word a question di
 
 | Form | Answer |
 |---|---|
-| App access | Some parts are restricted. Add the reviewer number and code (text below) |
+| Sign in details | Yes, restricted. Add the reviewer number and code (text below) |
 | Ads | Yes. The store shows affiliate products labelled "Ad" |
 | Content rating | Not a game. Answer "No" for violence, sex, drugs and gambling. Say yes to buying physical goods and to users posting content (product reviews), if asked |
 | Target age | 18 and over |
@@ -28,11 +28,17 @@ Checked against the app's code and privacy policy. Google may word a question di
 | News app | No |
 | Advertising ID | No |
 
-### App access text
+### Sign in details (previously "App access")
 
-Choose "My app uses a phone number to sign in". Enter 0XXXXXXXXX as the number.
-The code is always XXXXXX. No message is sent.
-Please do not confirm a booking at a clinic: listed clinics are real and would be alerted.
+Is any part restricted? **Yes**. Username = `REVIEW_LOGIN_PHONE`, password = `REVIEW_LOGIN_CODE` from the server's `app/.env`. Never write the real values in this file.
+
+```
+1. Tap through the welcome screens to the sign-in page.
+2. Enter the username above as the 10-digit mobile number (+91 is already filled in). Tap the button to get a code.
+3. Enter the password above as the 6-digit code. The code is always the same. No WhatsApp message is sent.
+This account opens every part of the app. No payment is needed.
+Listed clinics are real, so please do not confirm a booking or place a store order.
+```
 
 ## Data safety
 
