@@ -39,6 +39,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   bool _placing = false;
   String? _error;
 
+  /// Shown under the address list and the contact fields.
+  String? _addressError;
+  String? _nameError;
+  String? _phoneError;
+
   @override
   void initState() {
     super.initState();
@@ -77,21 +82,40 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     setState(() {
       _addresses = [a, ..._addresses.where((x) => x.id != a.id)];
       _addressId = a.id;
+      _addressError = null;
     });
   }
 
   Future<void> _placeAndPay(CheckoutSummary s) async {
-    if (_addressId == null) {
-      setState(() => _error = 'Please add a delivery address.');
-      return;
-    }
-    if (_name.text.trim().isEmpty || _phone.text.trim().length < 10) {
-      setState(() => _error = 'Please enter your name and a 10-digit phone.');
+    // Check every field at once so all problems show together.
+    final phone = _phone.text.trim();
+    final addressError = _addressId == null
+        ? (_addresses.isEmpty
+            ? 'Please add a delivery address.'
+            : 'Please choose a delivery address.')
+        : null;
+    final nameError =
+        _name.text.trim().isEmpty ? 'Please enter your name.' : null;
+    final phoneError = phone.isEmpty
+        ? 'Please enter your phone number.'
+        : phone.length < 10
+            ? 'Enter all 10 digits of your phone number.'
+            : null;
+    if (addressError != null || nameError != null || phoneError != null) {
+      setState(() {
+        _addressError = addressError;
+        _nameError = nameError;
+        _phoneError = phoneError;
+        _error = null;
+      });
       return;
     }
     setState(() {
       _placing = true;
       _error = null;
+      _addressError = null;
+      _nameError = null;
+      _phoneError = null;
     });
 
     final repo = ref.read(storeRepositoryProvider);
@@ -145,10 +169,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       fallbackRoute: '/shop/cart',
       bottomBar: s == null
           ? null
-          : AppPrimaryButton(
-              label: 'Pay ${formatPaise(s.cart.summary.grandTotalPaise)}',
-              busy: _placing,
-              onPressed: () => _placeAndPay(s),
+          : AppTotalBar(
+              label: 'Payable',
+              amount: formatPaise(s.cart.summary.grandTotalPaise),
+              action: AppPrimaryButton(
+                label: 'Place Order',
+                busy: _placing,
+                onPressed: () => _placeAndPay(s),
+              ),
             ),
       children: switch (r) {
         null => const [AppLoadingView()],
@@ -179,38 +207,52 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final sum = s.cart.summary;
 
     return [
-      const AppSectionLabel('Delivery address'),
+      const AppSectionLabel('Delivery address', top: 4, required: true),
       for (final a in _addresses)
         AddressCard(
           address: a,
           selected: a.id == _addressId,
-          onTap: () => setState(() => _addressId = a.id),
+          onTap: () => setState(() {
+            _addressId = a.id;
+            _addressError = null;
+          }),
         ),
       AppSoftButton(label: '+ Add new address', onTap: _addAddress),
+      AppFieldError(_addressError),
 
       const AppSectionLabel('Contact'),
+      const AppFieldLabel('Name', top: 0, required: true),
       TextField(
         controller: _name,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(hintText: 'Name'),
+        onChanged: (_) {
+          if (_nameError != null) setState(() => _nameError = null);
+        },
+        decoration: const InputDecoration(hintText: 'Name')
+            .withFieldError(context, _nameError),
       ),
-      const SizedBox(height: 8),
+      AppFieldError(_nameError),
+      const AppFieldLabel('Phone', required: true),
       TextField(
         controller: _phone,
         keyboardType: TextInputType.phone,
-        decoration: const InputDecoration(hintText: 'Phone', prefixText: '+91  '),
+        style: AppText.mono(size: 15, color: t.ink),
+        onChanged: (_) {
+          if (_phoneError != null) setState(() => _phoneError = null);
+        },
+        decoration: const InputDecoration(hintText: 'Phone', prefixText: '+91  ')
+            .withFieldError(context, _phoneError),
       ),
-      const SizedBox(height: 8),
+      AppFieldError(_phoneError),
+      const AppFieldLabel('Email for the invoice · optional'),
       TextField(
         controller: _email,
         keyboardType: TextInputType.emailAddress,
-        decoration: const InputDecoration(hintText: 'Email for the invoice · optional'),
+        decoration: const InputDecoration(hintText: 'name@example.com'),
       ),
 
-      const AppSectionLabel('Order summary'),
-      Container(
-        decoration: t.cardDecoration,
-        padding: const EdgeInsets.all(14),
+      const AppSectionLabel('Bill summary'),
+      AppCard(
         child: Column(
           children: [
             for (final g in s.cart.groups)
@@ -233,7 +275,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               sum.shippingPaise == 0 ? 'Free' : formatPaise(sum.shippingPaise),
             ),
             Divider(color: t.line, height: 16),
-            AppKeyValue('To pay', formatPaise(sum.grandTotalPaise), strong: true),
+            AppKeyValue('Grand total', formatPaise(sum.grandTotalPaise), strong: true),
             if (sum.taxIncludedPaise > 0)
               Align(
                 alignment: Alignment.centerRight,

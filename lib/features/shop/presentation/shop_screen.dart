@@ -54,18 +54,21 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   @override
   Widget build(BuildContext context) {
     final r = _result;
-    final bottom = 96 + MediaQuery.paddingOf(context).bottom;
 
     return Stack(
       children: [
         RefreshIndicator(
           onRefresh: _load,
           child: AppTabPage(
-            title: 'Wellness shop',
+            title: 'Health Store',
+            subtitle: 'Vitamins, devices & everyday care',
             actions: const [CartButton()],
+            header: AppSearchBar(
+              controller: _search,
+              hint: 'Search medicines, vitamins, devices',
+              onSubmitted: _runSearch,
+            ),
             children: [
-              _SearchField(controller: _search, onSubmitted: _runSearch),
-              const SizedBox(height: 14),
               ...switch (r) {
                 null => const [AppLoadingView()],
                 ApiFailure(:final error) when error == 'store_unavailable' => [
@@ -83,11 +86,11 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
             ],
           ),
         ),
-        Positioned(
+        const Positioned(
           left: 16,
           right: 16,
-          bottom: bottom,
-          child: const FloatingCartBar(),
+          bottom: 16,
+          child: FloatingCartBar(),
         ),
       ],
     );
@@ -95,7 +98,12 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
   List<Widget> _sections(BuildContext context, StoreHome h) {
     return [
+      const _RxCard(),
+      const SizedBox(height: 16),
+      _CategoryChips(goals: h.goals),
+      const SizedBox(height: 6),
       if (h.banners.isNotEmpty) ...[
+        const SizedBox(height: 10),
         PromoBannerCarousel(banners: h.banners),
         const SizedBox(height: 4),
       ],
@@ -133,10 +141,6 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         const AppSectionLabel('New arrivals'),
         ProductStrip(products: h.newArrivals),
       ],
-      if (h.goals.isNotEmpty) ...[
-        const AppSectionLabel('Health goals'),
-        _TileChips(tiles: h.goals),
-      ],
       if (h.brands.isNotEmpty) ...[
         const AppSectionLabel('Brands'),
         _TileChips(tiles: h.brands),
@@ -148,7 +152,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
             for (final (i, s) in h.sellers.indexed)
               AppGroupRow(
                 label: s.label,
-                sub: s.count == null ? null : '${s.count} products',
+                sub: s.count == null ? null : '${s.count} ${s.count == 1 ? 'product' : 'products'}',
                 leading: AppNetImage(s.image, width: 34, height: 34),
                 last: i == h.sellers.length - 1,
                 onTap: () => context.push(
@@ -181,25 +185,126 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   }
 }
 
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.controller, required this.onSubmitted});
-
-  final TextEditingController controller;
-  final ValueChanged<String> onSubmitted;
+/// The design's "Have a prescription?" banner. The store has no Rx-upload
+/// order flow, so it files the prescription in the patient's records,
+/// which is what the app can really do.
+class _RxCard extends StatelessWidget {
+  const _RxCard();
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
-    return TextField(
-      controller: controller,
-      textInputAction: TextInputAction.search,
-      onSubmitted: onSubmitted,
-      decoration: InputDecoration(
-        hintText: 'Search vitamins, devices, care',
-        prefixIcon: Padding(
-          padding: const EdgeInsets.all(14),
-          child: AppIcon(AppGlyph.search, color: t.sub, size: 16),
-        ),
+    return Container(
+      decoration: t.heroDecoration(radius: AppRadii.card),
+      padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Have a prescription?',
+                  style: TextStyle(
+                    fontFamily: kFontBody,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColorsLight.onBrand,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Save it to My Health so it is handy while you shop.',
+                  style: TextStyle(
+                    fontFamily: kFontBody,
+                    fontSize: 12.5,
+                    height: 1.35,
+                    fontWeight: FontWeight.w500,
+                    color: AppColorsLight.onBrand.withValues(alpha: 0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Material(
+            color: AppColorsLight.accent,
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadii.md),
+              onTap: () => context.push('/records/rx/new'),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Text(
+                  'Upload Rx',
+                  style: TextStyle(
+                    fontFamily: kFontBody,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: t.isDark ? t.onAccent : AppColorsLight.onMint,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "All Products · Vitamins · Devices…" chips: the first opens the full
+/// category list, the rest are the store's health goals.
+class _CategoryChips extends StatelessWidget {
+  const _CategoryChips({required this.goals});
+
+  final List<StoreTile> goals;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    Widget chip(String label, bool filled, VoidCallback onTap) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Material(
+            color: filled ? t.brand : t.card,
+            shape: StadiumBorder(
+              side: BorderSide(color: filled ? t.brand : t.fieldLine),
+            ),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: onTap,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: kFontBody,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: filled ? t.onBrand : t.ink,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: [
+          chip('All Products', true, () => context.push('/shop/categories')),
+          for (final g in goals)
+            chip(
+              g.label,
+              false,
+              () => context.push(
+                ListingQuery(scope: g.scope, slug: g.slug).location,
+              ),
+            ),
+        ],
       ),
     );
   }

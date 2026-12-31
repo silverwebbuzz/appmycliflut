@@ -8,9 +8,15 @@ import '../../../core/network/api_result.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/theme/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/app_ui.dart';
 import '../data/auth_providers.dart';
 
 /// Login — WhatsApp OTP in production; phone-only when [kSkipWhatsAppOtp].
+///
+/// Stitch "Welcome back": centred logo and headline over one rounded card
+/// holding the mobile field and the OTP action. The reference's Doctor tab
+/// and password links are left out: this app signs patients in by OTP only.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -23,6 +29,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _loading = false;
   String? _error;
 
+  /// Problem with the number itself, shown under the field.
+  String? _phoneError;
+
   @override
   void dispose() {
     _phoneController.dispose();
@@ -32,13 +41,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _continue() async {
     final phone = _phoneController.text.trim();
     if (phone.length < 10) {
-      setState(() => _error = 'Enter a valid 10-digit mobile number.');
+      setState(() {
+        _phoneError = phone.isEmpty
+            ? 'Please enter your mobile number.'
+            : 'Enter all 10 digits of your mobile number.';
+        _error = null;
+      });
       return;
     }
 
     setState(() {
       _loading = true;
       _error = null;
+      _phoneError = null;
     });
 
     // TEST: phone only — do not call send_otp (avoids WhatsApp spam).
@@ -66,7 +81,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         });
       case ApiFailure(:final error, :final message):
         setState(() {
-          _error = _friendlyError(error, message);
+          if (error == 'invalid_phone') {
+            _phoneError = _friendlyError(error, message);
+          } else {
+            _error = _friendlyError(error, message);
+          }
         });
     }
   }
@@ -85,82 +104,171 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final text = Theme.of(context).textTheme;
+
     return Scaffold(
-      backgroundColor: AppTokens.of(context).bg,
+      backgroundColor: t.bg,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Image.asset(AppAssets.logo, height: 40),
-              ),
-              if (kSkipWhatsAppOtp) ...[
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7ED),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFFDBA74)),
-                  ),
-                  child: const Text(
-                    'TEST MODE: WhatsApp OTP is off. Enter any 10-digit number to continue.',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF9A3412)),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 28),
-              Text('Welcome', style: Theme.of(context).textTheme.headlineLarge),
-              const SizedBox(height: 8),
-              Text(
-                kSkipWhatsAppOtp
-                    ? 'Enter your mobile number to continue (no WhatsApp code).'
-                    : "We'll send a verification code to your WhatsApp.",
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 32),
-              TextField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(10),
-                ],
-                decoration: const InputDecoration(
-                  labelText: 'Mobile number',
-                  prefixText: '+91  ',
-                  hintText: '9876543210',
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _error!,
-                  style: TextStyle(
-                    color: AppTokens.of(context).red,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-              const Spacer(),
-              FilledButton(
-                onPressed: _loading ? null : _continue,
-                child: _loading
-                    ? const SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight - 44),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Image.asset(
+                        t.isDark ? AppAssets.logoOnDark : AppAssets.logo,
+                        height: 34,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    Text(
+                      'Welcome back',
+                      textAlign: TextAlign.center,
+                      style: text.displaySmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Sign in to manage consultations, prescriptions, '
+                      'orders and your family’s health.',
+                      textAlign: TextAlign.center,
+                      style: text.bodyLarge?.copyWith(color: t.sub),
+                    ),
+                    const SizedBox(height: 22),
+                    Container(
+                      decoration: t.cardDecoration.copyWith(
+                        borderRadius: BorderRadius.circular(26),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (kSkipWhatsAppOtp) ...[
+                            const AppNote(
+                              'TEST MODE: WhatsApp OTP is off. Enter any '
+                              '10-digit number to continue.',
+                            ),
+                            const SizedBox(height: 6),
+                          ],
+                          const AppFieldLabel('Mobile number', top: 0, required: true),
+                          TextField(
+                            controller: _phoneController,
+                            keyboardType: TextInputType.phone,
+                            autofillHints: const [AutofillHints.telephoneNumber],
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                            ],
+                            onSubmitted: (_) => _continue(),
+                            onChanged: (_) {
+                              if (_phoneError != null) {
+                                setState(() => _phoneError = null);
+                              }
+                            },
+                            style: AppText.mono(size: 16, color: t.ink),
+                            decoration: InputDecoration(
+                              fillColor: t.card,
+                              hintText: '98765 43210',
+                              hintStyle: AppText.mono(size: 16, color: t.sub),
+                              prefixIcon: Padding(
+                                padding: const EdgeInsets.only(left: 14, right: 8),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AppIcon(AppGlyph.phone, color: t.sub, size: 20),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      '+91',
+                                      style: AppText.mono(size: 16, color: t.ink),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ).withFieldError(context, _phoneError),
+                          ),
+                          AppFieldError(_phoneError),
+                          const SizedBox(height: 8),
+                          Text(
+                            kSkipWhatsAppOtp
+                                ? 'No code is sent in test mode.'
+                                : 'We will send a 6-digit verification code '
+                                    'to your WhatsApp',
+                            style: text.bodySmall,
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            AppNote(_error!, tone: AppTone.err),
+                          ],
+                          const SizedBox(height: 16),
+                          AppPrimaryButton(
+                            label: kSkipWhatsAppOtp
+                                ? 'Continue (test)'
+                                : 'Continue with OTP',
+                            trailingGlyph: AppGlyph.arrowForward,
+                            busy: _loading,
+                            onPressed: _continue,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    const SizedBox(height: 24),
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
                         ),
-                      )
-                    : Text(kSkipWhatsAppOtp ? 'Continue (test)' : 'Continue'),
+                        decoration: BoxDecoration(
+                          color: t.brandSoft,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppIcon(AppGlyph.healthSafety, color: t.brand, size: 16),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Your health records stay private to you',
+                                style: TextStyle(
+                                  fontFamily: kFontBody,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: t.brand,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text.rich(
+                      TextSpan(
+                        text: 'New to eClinicPro? ',
+                        children: [
+                          TextSpan(
+                            text: 'Enter your number to create an account',
+                            style: TextStyle(
+                              color: t.brand,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
         ),
       ),

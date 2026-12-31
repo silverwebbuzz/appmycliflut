@@ -36,32 +36,33 @@ class _SavedDoctorsScreenState extends ConsumerState<SavedDoctorsScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     return AppSubPage(
-      title: 'Saved doctors',
+      title: 'Saved Doctors',
       fallbackRoute: '/more',
       onRefresh: _load,
       children: switch (r) {
         null => const [AppLoadingView()],
         ApiFailure() => [AppFailureView(failure: r, onRetry: _load)],
         ApiSuccess(:final value) when value.items.isEmpty => [
-            AppPlaceholder(
-              icon: AppGlyph.heart,
-              title: 'No saved doctors',
-              message: 'Tap the heart on a doctor\'s page to keep them here '
-                  '(up to ${value.max}).',
-              action: FilledButton(
-                onPressed: () => context.go('/doctors'),
-                child: const Text('Find a doctor'),
-              ),
+          AppPlaceholder(
+            icon: AppGlyph.heart,
+            title: 'No saved doctors',
+            message:
+                'Tap the heart on a doctor\'s page to keep them here '
+                '(up to ${value.max}).',
+            action: FilledButton(
+              onPressed: () => context.go('/doctors'),
+              child: const Text('Find a doctor'),
             ),
-          ],
+          ),
+        ],
         ApiSuccess(:final value) => [
-            Text(
-              '${value.items.length} of ${value.max} saved',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 10),
-            for (final d in value.items) DoctorCard(doctor: d),
-          ],
+          Text(
+            '${value.items.length} of ${value.max} saved',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 10),
+          for (final d in value.items) DoctorCard(doctor: d, onReturned: _load),
+        ],
       },
     );
   }

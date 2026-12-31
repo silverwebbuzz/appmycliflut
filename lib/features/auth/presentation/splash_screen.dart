@@ -75,33 +75,45 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
     return Scaffold(
-      backgroundColor: AppColors.brandDeep,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Same tile and size (512px @4x = 128) as the native launch
-            // screen, so the hand-over from native to Flutter is seamless.
-            Image.asset(AppAssets.appIconTile, width: 128, height: 128),
-            const SizedBox(height: 16),
-            Text(
-              'Your clinic, in your pocket',
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
-                fontSize: 14,
+      body: DecoratedBox(
+        // The Stitch hero gradient, so launch flows into the app's palette.
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: t.heroGradient,
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Same tile and size (512px @4x = 128) as the native launch
+              // screen, so the hand-over from native to Flutter is seamless.
+              Image.asset(AppAssets.appIconTile, width: 128, height: 128),
+              const SizedBox(height: 18),
+              Text(
+                'Your clinic, in your pocket',
+                style: TextStyle(
+                  fontFamily: kFontBody,
+                  color: t.onBrand.withValues(alpha: 0.85),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            const SizedBox(height: 40),
-            const SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: AppColorsLight.onBrand,
+              const SizedBox(height: 40),
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: t.accent,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

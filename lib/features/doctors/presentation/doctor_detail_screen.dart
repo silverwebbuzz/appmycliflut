@@ -10,7 +10,11 @@ import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/app_ui.dart';
 import '../data/doctors_providers.dart';
 import '../domain/doctor.dart';
+import 'widgets/doctor_card.dart';
 
+/// Doctor profile, after the Stitch "Doctor Profile" screen: bookmark in
+/// the header, a centred profile card with a stats row, the clinic card and
+/// opening hours, and a sticky "fee · Book" bar.
 class DoctorDetailScreen extends ConsumerStatefulWidget {
   const DoctorDetailScreen({super.key, required this.doctorId});
 
@@ -40,7 +44,9 @@ class _DoctorDetailScreenState extends ConsumerState<DoctorDetailScreen> {
       _loading = true;
       _error = null;
     });
-    final result = await ref.read(doctorsRepositoryProvider).detail(widget.doctorId);
+    final result = await ref
+        .read(doctorsRepositoryProvider)
+        .detail(widget.doctorId);
     if (!mounted) return;
     switch (result) {
       case ApiSuccess(:final value):
@@ -108,42 +114,43 @@ class _DoctorDetailScreenState extends ConsumerState<DoctorDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final d = _doctor;
     final t = AppTokens.of(context);
 
     return Scaffold(
       backgroundColor: t.bg,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: AppIcon(AppGlyph.chevronLeft, color: t.ink, size: 20),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/doctors'),
-        ),
-        title: const Text('Doctor'),
+      appBar: AppHeaderBar(
+        title: 'Doctor Profile',
+        onBack: () => context.canPop() ? context.pop() : context.go('/doctors'),
         actions: [
-          if (_doctor != null)
-            IconButton(
+          if (d != null)
+            AppCircleButton(
+              glyph: _saved == true
+                  ? AppGlyph.bookmarkFilled
+                  : AppGlyph.bookmark,
+              color: _saved == true ? t.brand : null,
               tooltip: _saved == true ? 'Remove from saved' : 'Save doctor',
-              onPressed: _savingToggle ? null : _toggleSaved,
-              icon: AppIcon(
-                _saved == true ? AppGlyph.heartFilled : AppGlyph.heart,
-                color: t.ink,
-                size: 21,
-              ),
+              onTap: _savingToggle ? null : _toggleSaved,
             ),
-          const SizedBox(width: 8),
         ],
       ),
       body: _buildBody(),
-      bottomNavigationBar: _doctor == null
+      bottomNavigationBar: d == null
           ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                child: FilledButton(
-                  onPressed: _doctor!.canRequestAppointment
-                      ? () => context.push('/book/${_doctor!.id}', extra: _doctor)
+          : AppBottomBar(
+              // Joined clinics (booking_mode "slots") are booked by time
+              // slot; can_request_appointment is false for them only
+              // because they don't take requests.
+              child: AppTotalBar(
+                label: 'Consultation fee',
+                amount: d.feeLabel,
+                action: AppPrimaryButton(
+                  label: d.usesSlots
+                      ? 'Book Appointment'
+                      : 'Request Appointment',
+                  onPressed: d.usesSlots || d.canRequestAppointment
+                      ? () => context.push('/book/${d.id}', extra: d)
                       : null,
-                  child: const Text('Request appointment'),
                 ),
               ),
             ),
@@ -151,19 +158,22 @@ class _DoctorDetailScreenState extends ConsumerState<DoctorDetailScreen> {
   }
 
   Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: const [AppLoadingView(label: 'Loading doctor profile…')],
+      );
+    }
     if (_error != null) {
       return ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: const EdgeInsets.all(16),
         children: [
           AppPlaceholder(
-            icon: AppGlyph.person,
+            icon: AppGlyph.stethoscope,
+            tone: AppTone.err,
             title: 'Could not load this doctor',
             message: _error!,
-            action: FilledButton(
-              onPressed: _load,
-              child: const Text('Try again'),
-            ),
+            action: AppPrimaryButton(label: 'Try again', onPressed: _load),
           ),
         ],
       );
@@ -172,185 +182,269 @@ class _DoctorDetailScreenState extends ConsumerState<DoctorDetailScreen> {
     final t = AppTokens.of(context);
     final text = Theme.of(context).textTheme;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Initials tile, matching DoctorCard and the prototype, rather
-            // than a photo: the directory has no reliable doctor imagery.
-            Container(
-              width: 72,
-              height: 72,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: t.brandSoft,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-              ),
-              child: Text(
-                _initialsFor(d),
-                style: TextStyle(
-                  fontFamily: kFontHeading,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: t.brand,
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(d.displayName, style: text.headlineMedium),
-                  if (d.specLabel != null) ...[
-                    const SizedBox(height: 4),
-                    Text(d.specLabel!, style: text.bodySmall),
-                  ],
-                  if (d.clinicName != null) ...[
-                    const SizedBox(height: 4),
-                    Text(d.clinicName!, style: text.labelLarge),
-                  ],
-                  if (d.rating != null) ...[
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        AppIcon(AppGlyph.star, color: t.ink, size: 13),
-                        const SizedBox(width: 4),
-                        Text(
-                          d.rating!.toStringAsFixed(1),
-                          style: text.labelLarge,
-                        ),
-                        if (d.reviews != null)
-                          Text(' · ${d.reviews} reviews',
-                              style: text.bodySmall),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
+    final stats = <(String, String, bool)>[
+      if ((d.rating ?? 0) > 0)
+        (
+          '${d.rating!.toStringAsFixed(1)} ★',
+          d.reviews == null
+              ? 'Rating'
+              : '${d.reviews} ${d.reviews == 1 ? 'review' : 'reviews'}',
+          false,
         ),
-        const SizedBox(height: 20),
-        Container(
-          decoration: t.cardDecoration,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+      // First non-blank of area, city: an empty area ("") must not win.
+      if (d.locationLine.isNotEmpty)
+        (
+          [d.area, d.city].firstWhere((e) => e != null && e.trim().isNotEmpty)!,
+          'Location',
+          false,
+        ),
+      (d.feeLabel, 'Consult fee', true),
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      children: [
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
           child: Column(
             children: [
-              _InfoRow(title: 'Consultation fee', value: d.feeLabel),
-              if (d.locationLine.isNotEmpty)
-                _InfoRow(title: 'Location', value: d.locationLine),
-              if (d.address != null && d.address!.isNotEmpty)
-                _InfoRow(title: 'Address', value: d.address!),
-              if (d.nextLabel != null)
-                _InfoRow(title: 'Availability', value: d.nextLabel!, last: true),
+              DoctorPhoto(doctor: d, size: 84),
+              const SizedBox(height: 12),
+              if (d.verified || d.isClaimed) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.brandSoft,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppIcon(
+                        AppGlyph.verifiedFilled,
+                        color: t.brand,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 4),
+                      // Joined the platform; not a credentials check (doc 15).
+                      Text(
+                        'On eClinicPro',
+                        style: TextStyle(
+                          fontFamily: kFontBody,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: t.brand,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              Text(
+                d.displayName,
+                textAlign: TextAlign.center,
+                style: text.headlineMedium,
+              ),
+              if (d.specLabel != null) ...[
+                const SizedBox(height: 3),
+                Text(
+                  d.specLabel!,
+                  textAlign: TextAlign.center,
+                  style: text.bodyMedium?.copyWith(color: t.sub),
+                ),
+              ],
+              if (d.clinicName != null && d.clinicName != d.displayName) ...[
+                const SizedBox(height: 2),
+                Text(
+                  d.clinicName!,
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall,
+                ),
+              ],
+              const SizedBox(height: 14),
+              Divider(color: t.line, height: 1),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  for (final (value, label, green) in stats)
+                    Expanded(
+                      child: Column(
+                        children: [
+                          // Numbers in mono; words ("Fee on request",
+                          // a locality) in the body face so they fit.
+                          Text(
+                            value,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: RegExp(r'\d').hasMatch(value)
+                                ? AppText.mono(
+                                    size: 16,
+                                    weight: FontWeight.w600,
+                                    color: green ? t.brand : t.ink,
+                                  )
+                                : TextStyle(
+                                    fontFamily: kFontBody,
+                                    fontSize: 14,
+                                    height: 1.25,
+                                    fontWeight: FontWeight.w700,
+                                    color: green ? t.brand : t.ink,
+                                  ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
+        if (d.nextLabel != null) ...[
+          const AppSectionLabel('Availability'),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                AppIcon(AppGlyph.clock, color: t.brand, size: 22),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    d.nextLabel!,
+                    style: text.titleSmall?.copyWith(color: t.brand),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (d.address != null && d.address!.isNotEmpty ||
+            d.clinicName != null) ...[
+          const AppSectionLabel('Clinic'),
+          AppCard(
+            onTap: d.directionsUrl == null ? null : () => _openUrl(d.directionsUrl),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppIcon(AppGlyph.pin, color: t.brand, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        [
+                          d.clinicName ?? d.displayName,
+                          if (d.area != null && d.area!.isNotEmpty) d.area!,
+                        ].join(', '),
+                        style: text.titleSmall,
+                      ),
+                      if (d.address != null && d.address!.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(d.address!, style: text.bodySmall),
+                      ] else if (d.locationLine.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(d.locationLine, style: text.bodySmall),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: d.phone == null ? null : () => _call(d.phone),
-                icon: const Icon(Icons.call_outlined),
-                label: const Text('Call'),
+              child: AppSoftButton(
+                label: 'Call',
+                glyph: AppGlyph.phone,
+                onTap: d.phone == null ? null : () => _call(d.phone),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: d.gmapsUrl == null ? null : () => _openUrl(d.gmapsUrl),
-                icon: const Icon(Icons.directions_outlined),
-                label: const Text('Directions'),
+              child: AppSoftButton(
+                label: 'Directions',
+                glyph: AppGlyph.pin,
+                onTap: d.directionsUrl == null ? null : () => _openUrl(d.directionsUrl),
               ),
             ),
           ],
         ),
         if (d.openingHours.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Text('Opening hours', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          ...d.openingHours.map(
-            (h) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(h, style: Theme.of(context).textTheme.bodyMedium),
-            ),
+          const AppSectionLabel('Opening hours'),
+          AppGroup(
+            children: [
+              for (final (i, h) in d.openingHours.indexed)
+                _HoursRow(line: h, last: i == d.openingHours.length - 1),
+            ],
           ),
         ],
-        const SizedBox(height: 80),
       ],
     );
   }
 }
 
-/// One labelled value inside the details card, with a hairline separator.
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.title,
-    required this.value,
-    this.last = false,
-  });
+/// "Monday: 10:00 AM - 1:00 PM · 5:00 PM - 8:00 PM" split into day / times.
+class _HoursRow extends StatelessWidget {
+  const _HoursRow({required this.line, required this.last});
 
-  final String title;
-  final String value;
+  final String line;
   final bool last;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
+    final i = line.indexOf(':');
+    // Only split on a "Day: …" prefix, not on a time's colon.
+    final hasDay =
+        i > 0 && i < 26 && !RegExp(r'\d').hasMatch(line.substring(0, i));
+    final day = hasDay ? line.substring(0, i).trim() : null;
+    final times = hasDay ? line.substring(i + 1).trim() : line;
+    final closed = times.toLowerCase().contains('closed');
 
     return Container(
       decoration: BoxDecoration(
         border: last ? null : Border(bottom: BorderSide(color: t.line)),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 13),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              title,
-              style: TextStyle(
-                fontFamily: kFontBody,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: t.sub,
+          if (day != null)
+            SizedBox(
+              width: 122,
+              child: Text(
+                day,
+                style: TextStyle(
+                  fontFamily: kFontBody,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: t.ink,
+                ),
               ),
             ),
-          ),
           Expanded(
             child: Text(
-              value,
-              style: TextStyle(
-                fontFamily: kFontBody,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: t.ink,
-              ),
+              times.replaceAll(' · ', '\n'),
+              textAlign: day == null ? TextAlign.left : TextAlign.right,
+              style: AppText.mono(size: 13, color: closed ? t.red : t.sub),
             ),
           ),
         ],
       ),
     );
   }
-}
-
-/// Initials from the API when present, else derived from the display name.
-String _initialsFor(Doctor d) {
-  final given = d.initials?.trim();
-  if (given != null && given.isNotEmpty) return given.toUpperCase();
-
-  final words = d.displayName
-      .replaceAll(RegExp(r'^(Dr\.?|Prof\.?)\s+', caseSensitive: false), '')
-      .split(RegExp(r'\s+'))
-      .where((w) => w.isNotEmpty)
-      .toList();
-  if (words.isEmpty) return '?';
-  if (words.length == 1) return words.first.characters.first.toUpperCase();
-  return (words.first.characters.first + words[1].characters.first)
-      .toUpperCase();
 }

@@ -76,6 +76,18 @@ String formatTime(DateTime d) {
   return '${h.toString().padLeft(2, '0')}:$m ${d.hour < 12 ? 'AM' : 'PM'}';
 }
 
+/// For display only: joins "08 Oct 2026" and "03:00 PM" with non-breaking
+/// spaces, so a line wraps between parts, never inside a date or a time.
+String keepDatesTogether(String s) => s
+    .replaceAllMapped(
+      RegExp(r'(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})'),
+      (m) => '${m[1]} ${m[2]} ${m[3]}',
+    )
+    .replaceAllMapped(
+      RegExp(r'(\d{1,2}:\d{2}) (AM|PM)'),
+      (m) => '${m[1]} ${m[2]}',
+    );
+
 /// `YYYY-MM-DD` for API date fields.
 String toIsoDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'

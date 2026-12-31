@@ -68,20 +68,37 @@ class _ProfileAvatarState extends ConsumerState<ProfileAvatar> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
     final p = widget.profile;
+    // Stitch avatars: a circle with a thin brand ring.
+    final Widget inner;
     if (_bytes != null && p.hasPhoto) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(widget.size * 0.32),
+      inner = ClipOval(
         child: Image.memory(
           _bytes!,
-          width: widget.size,
-          height: widget.size,
+          width: widget.size - 4,
+          height: widget.size - 4,
           fit: BoxFit.cover,
         ),
       );
+    } else {
+      final initials = p.initials ?? (p.name.isEmpty ? '?' : p.name[0]);
+      inner = AppInitialsTile(
+        text: initials,
+        size: widget.size - 4,
+        circle: true,
+      );
     }
-    final initials = p.initials ?? (p.name.isEmpty ? '?' : p.name[0]);
-    return AppInitialsTile(text: initials, size: widget.size);
+    return Container(
+      width: widget.size,
+      height: widget.size,
+      padding: const EdgeInsets.all(1.5),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: t.brand, width: 1.5),
+      ),
+      child: Center(child: inner),
+    );
   }
 }
 
@@ -98,8 +115,9 @@ class ProfileAvatarPlaceholder extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: t.brandSoft,
-        borderRadius: BorderRadius.circular(size * 0.32),
+        color: t.card,
+        shape: BoxShape.circle,
+        border: Border.all(color: t.fieldLine, width: 1.5),
       ),
     );
   }

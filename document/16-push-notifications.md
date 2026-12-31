@@ -1,6 +1,6 @@
 # 16 — Push notifications
 
-**Status (2 Dec 2026):** the server side is set up and `--check` passes (project `eclinicpro-swb`, Android only; iPhone waits for the Apple Developer Program). The current app has a first Android version (`lib/core/push/push_service.dart`): it asks for permission after sign-in, registers the phone, unregisters on logout, and opens Appointments or the order when a notification is tapped. It doesn't have the Settings switches yet. Complete §5 before release.
+**Status (22 Dec 2026):** server and Android app complete for local testing. Production `--check` passed on 2 Dec (project `eclinicpro-swb`). Locally there is no server key yet, so messages are queued but not sent (§7). Android only; iPhone waits for the Apple Developer Program. Round 2 (22 Dec) added: the first-open "Stay Updated" screen, request updates (sent, declined, expired, withdrawn, cancelled, reschedule), shared prescriptions and lab reports, six switches in Settings, and opening the right Bookings tab. Complete §5 before release.
 
 Build changes this needed: `google-services.json` in `android/app/`, the Google Services Gradle plugin 4.4.4, compileSdk 37, Android Gradle plugin 9.1.0, Gradle 9.3.1 and core library desugaring. The app uses `getToken()` on purpose, even though it's marked deprecated: the newer `register()` gives an installation ID, which the server's `message.token` send doesn't accept.
 
@@ -11,7 +11,7 @@ How it works: a booking or order update is added to a database queue. `app/worke
 2. **iPhone:** in the Apple Developer account, turn on Push Notifications for the bundle ID and create an **APNs key (.p8)**. Upload it in Firebase → Project settings → Cloud Messaging, with the Key ID and Team ID. In Xcode, turn on the *Push Notifications* capability and *Background Modes → Remote notifications*. Test on a real iPhone.
 3. **Server key:** in Firebase → Project settings → Service accounts, choose **Generate new private key**. Upload the file **outside `public_html`**, for example `/home/USER/private/firebase.json`, and set its permissions to 600. Never put it in the app, git, email or chat.
 4. **`app/.env`:** `FCM_CREDENTIALS_FILE=/home/USER/private/firebase.json`
-5. **SQL:** run `2026_12_03_app_push.sql`.
+5. **SQL:** run `2026_12_03_app_push.sql`, then `2026_12_22_push_categories.sql` (more switches, Firebase message id).
 6. From the `app` folder, run `php workers/push_worker.php --check`. It should say `OK: signed in to Firebase project …`. It checks the key and Google sign-in, but not sending permission, the APNs key or delivery. Use `--test` for those (§5).
 7. **Cron, every minute:** `* * * * * cd /home/USER/…/app && /usr/local/bin/php workers/push_worker.php`
 
@@ -22,27 +22,38 @@ Only ask for notification permission when `config.php` → `features.push` is `t
 
 | Action | Method | Body | Returns |
 |---|---|---|---|
-| `register` | POST | `{ token, platform: "android"\|"ios", app_version? }` | `registered, appointments, orders` (400 `invalid_token` / `invalid_platform`) |
+| `register` | POST | `{ token, platform: "android"\|"ios", app_version? }` | `registered` + the switches (400 `invalid_token` / `invalid_platform`) |
 | `unregister` | POST | – | `registered: false` |
-| `settings` | GET | – | `registered, appointments, orders` |
-| `settings` | POST | `{ appointments?: bool, orders?: bool }` | same (400 `invalid_setting`) |
+| `settings` | GET | – | `registered, appointments, cancellations, reschedules, reminders, records, orders` |
+| `settings` | POST | any of the six switches, e.g. `{ reminders: false }` | same (400 `invalid_setting`) |
 
 `register` and `POST settings` share a limit of 60 calls an hour per account (`429`). `settings` belongs to the account, so it's the same on all its phones. `registered` is for this phone only.
 
 ## 3. What gets sent
 
-| `data.type` | When | Also in `data` | Open |
-|---|---|---|---|
-| `appointment_booked` | Booked by the patient online or by the clinic (not walk-ins) | `appointment_id` | Appointments |
-| `appointment_moved` | The clinic changed the date or time | `appointment_id` | Appointments |
-| `appointment_cancelled` | The clinic cancelled it | `appointment_id` | Appointments |
-| `appointment_reminder` | About 24 hours and 2 hours before | `appointment_id` | Appointments |
-| `request_confirmed` | A doctor who hasn't joined confirmed a request | `request_id` | Appointments |
-| `request_reminder` | About 24 hours and 2 hours before a confirmed request | `request_id` | Appointments |
-| `order_paid`, `order_expired` | Payment received, or the unpaid order expired | `order_no` | Order detail |
-| `order_shipped`, `order_out_for_delivery`, `order_delivered` | Courier update, once per package | `order_no` | Order detail |
-| `order_refund` | Items cancelled with a refund | `order_no` | Order detail |
-| `order_return_approved`, `order_return_rejected`, `order_return_refunded` | Return updates | `order_no` | Order detail |
+"Switch" is the Settings switch (and `category`) that controls it. Bookings open on the tab named.
+
+| `data.type` | When | Also in `data` | Switch | Open |
+|---|---|---|---|---|
+| `appointment_booked` | Booked by the patient online or by the clinic (not walk-ins) | `appointment_id` | appointments | Bookings → Upcoming |
+| `appointment_moved` | The date or time changed (clinic or patient) | `appointment_id` | reschedules | Bookings → Upcoming |
+| `appointment_cancelled` | Cancelled (by the clinic or by the patient) | `appointment_id` | cancellations | Bookings → Past |
+| `appointment_reminder` | About 24 hours and 2 hours before | `appointment_id` | reminders | Bookings → Upcoming |
+| `request_submitted` | The patient sent a request (website or app) | `request_id` | appointments | Bookings → Requests |
+| `request_confirmed` | A doctor who hasn't joined confirmed a request | `request_id` | appointments | Bookings → Upcoming |
+| `request_declined` | The doctor declined it (for a reschedule: "New time not available", the old visit stays) | `request_id` | appointments / reschedules | Bookings → Past |
+| `request_expired` | Nobody answered in time (hourly job; only if the time was in the last 3 days) | `request_id` | appointments | Bookings → Past |
+| `request_withdrawn` | The patient withdrew a waiting request | `request_id` | cancellations | Bookings → Past |
+| `request_cancelled` | The patient cancelled a confirmed request | `request_id` | cancellations | Bookings → Past |
+| `request_reschedule_sent` | The patient asked for a new time | `request_id` | reschedules | Bookings → Requests |
+| `request_rescheduled` | The doctor confirmed the new time | `request_id` | reschedules | Bookings → Upcoming |
+| `request_reminder` | About 24 hours and 2 hours before a confirmed request | `request_id` | reminders | Bookings → Upcoming |
+| `record_prescription` | A clinic shared a prescription (first share of that visit) | `record_id` | records | That prescription |
+| `record_lab` | A clinic added a lab report (work health check) | `record_id` | records | That report |
+| `order_paid`, `order_expired` | Payment received, or the unpaid order expired | `order_no` | orders | Order detail |
+| `order_shipped`, `order_out_for_delivery`, `order_delivered` | Courier update, once per package | `order_no` | orders | Order detail |
+| `order_refund` | Items cancelled with a refund | `order_no` | orders | Order detail |
+| `order_return_approved`, `order_return_rejected`, `order_return_refunded` | Return updates | `order_no` | orders | Order detail |
 | `test` | `--test` (§5) | – | Home |
 
 - All `data` values are **strings**. If you don't know a `type`, open Home.
@@ -55,14 +66,14 @@ Only ask for notification permission when `config.php` → `features.push` is `t
 
 ## 4. App rules
 1. Packages: `firebase_core`, `firebase_messaging` and `flutter_local_notifications` (for the Android channels and for showing messages while the app is open).
-2. **Android:** create two channels when the app starts, with exactly these ids: `appointments` and `orders` (high importance). Add a white, transparent notification icon. Android 13+ needs `POST_NOTIFICATIONS` permission.
-3. **Ask at the right time:** after the first booking or order, following a short explanation. Don't ask at first launch. If the person says no, the app must still work fully; Settings can link to the phone's settings.
+2. **Android:** create three channels when the app starts, with exactly these ids: `appointments`, `orders` and `records` (high importance). Add a white, transparent notification icon. Android 13+ needs `POST_NOTIFICATIONS` permission.
+3. **Asking (changed 22 Dec 2026):** the first time a signed-in person opens the app, the full-screen "Stay Updated with eClinicPro" explanation (`push_permission_screen.dart`) with **Enable Notifications** (then Android's prompt) and **Maybe Later**. It is shown once per install, whatever the answer; the after-first-booking/order explanation only appears if that screen never did. Nothing is asked while `features.push` is off. If the person says no, the app must still work fully; Settings shows the phone's status and links to the phone's settings.
 4. **Register** after sign-in if permission is already given, when permission is given, on each launch and on `onTokenRefresh`. Registering again is safe. Every new sign-in needs a new `register`.
 5. **Log out, in this order:** `push.php?action=unregister` → `FirebaseMessaging.deleteToken()` → `auth.php?action=logout` → clear local data and remove notifications still on screen. Finish logging out even if a step fails. After a `401` or account deletion, call `deleteToken()` and clear notifications too.
 6. **Taps:** handle `getInitialMessage()` (app was closed) and `onMessageOpenedApp` (in the background). Use the `data` values only to choose a screen. Never open a URL from them. If signed out, ask for sign-in first.
-7. **App open:** iOS needs `setForegroundNotificationPresentationOptions(alert: true, badge: false, sound: true)`. On Android, show the message with `flutter_local_notifications`, using the same channel (`order_*` → `orders`, everything else → `appointments`) and private lock-screen visibility.
+7. **App open:** iOS needs `setForegroundNotificationPresentationOptions(alert: true, badge: false, sound: true)`. On Android, show the message with `flutter_local_notifications`, using the same channel (`order_*` → `orders`, `record_*` → `records`, everything else → `appointments`) and private lock-screen visibility.
 8. Never log the FCM token. Turn off Firebase Analytics unless it's needed. If it's on, include it in the privacy forms.
-9. **Settings screen:** switches for "Appointments" and "Orders". Don't use these notifications for offers; offers need their own opt-in.
+9. **Settings screen:** the phone's own status (allowed / off, with "Phone settings"), then six switches: Booking updates, Cancellations, Reschedules, Appointment reminders, Prescriptions & reports, Orders. Don't use these notifications for offers or announcements; those need their own opt-in (not built).
 10. **Store privacy forms:** include the device/push token, used for app functionality and linked to the account.
 
 ## 5. Server tests (test account only)
@@ -88,3 +99,15 @@ Sending tests need an app build with §4. The API checks below only need a sign-
 - `UNREGISTERED`: the app was removed or its token changed. The device is deleted, and the app registers again at next launch. This is the only send error that deletes a device.
 - `401` / `403` (except `SENDER_ID_MISMATCH`): check the key, its permissions and that "Firebase Cloud Messaging API (V1)" is on. Messages stay queued until they expire (24 hours, or the appointment time if sooner).
 - `429`, `5xx` or no connection: up to 6 attempts in total, waiting longer each time.
+
+## 7. Local test results (22 Dec 2026, XAMPP + emulator, test accounts only)
+Done:
+- First open showed "Stay Updated"; Enable → Android's prompt → Allow → the phone registered with a real Firebase token (Neha, …0005).
+- Every request event through the real API and doctor link queued exactly one correct message (sent, confirmed, reschedule sent / declined / confirmed, cancelled, withdrawn, declined; a second decline tap added nothing).
+- Expired: a recent one queued, a 10-day-old one did not. Shared prescription and lab report queued; a repeat did not.
+- A switch turned off (app or API) stopped that kind of message. Switches save from the app.
+- Sign out removed the device. Signing in as another account moved the phone to that account, with no second permission screen.
+
+Not done locally, needs the Firebase server key (§1 step 3) saved as `D:/dev/secrets/eclinicpro-firebase.json`:
+- Actual sending, Firebase's answer, app open / background / closed display, tapping a notification, `UNREGISTERED` token clean-up, several phones.
+- Then run, from `app`: `php workers/push_worker.php --check`, then `php workers/push_worker.php --test=+919000000005`.

@@ -171,8 +171,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('ECP-AVERYLONGCODE2026'), findsOneWidget);
         expect(find.text('points ready to use'), findsOneWidget);
-        // Status pills render uppercase.
-        expect(find.text('NOT ELIGIBLE'), findsOneWidget);
+        // Status pills render in sentence case (Stitch design).
+        expect(find.text('Not eligible'), findsOneWidget);
         // Expanding the history must not overflow either.
         await tester.tap(find.text('Show'));
         await tester.pumpAndSettle();

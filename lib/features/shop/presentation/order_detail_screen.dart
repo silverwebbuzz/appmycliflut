@@ -160,7 +160,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     final r = _result;
     final o = r is ApiSuccess<OrderDetail> ? r.value : null;
     return AppSubPage(
-      title: 'Order ${widget.orderNo}',
+      title: 'Track Order',
+      subtitle: 'Order #${widget.orderNo}',
       fallbackRoute: '/shop/orders',
       onRefresh: _load,
       bottomBar: o != null && o.canPay
@@ -232,13 +233,36 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         ),
 
       for (final p in o.packages) ...[
-        AppSectionLabel(
-          o.packages.length > 1
-              ? 'Package ${p.subOrderNo ?? ''} · ${p.sellerName ?? ''}'
-              : 'Sold by ${p.sellerName ?? 'seller'}',
-          trailing: p.statusLabel == null
-              ? null
-              : Text(p.statusLabel!, style: text.bodySmall),
+        // Compact package header: seller, mono package number, status.
+        Padding(
+          padding: const EdgeInsets.only(top: 20, bottom: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sold by ${p.sellerName ?? 'seller'}',
+                      style: text.titleMedium,
+                    ),
+                    if (o.packages.length > 1 && p.subOrderNo != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        'Package #${p.subOrderNo}',
+                        style: AppText.mono(size: 12.5, color: t.sub),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (p.statusLabel != null) ...[
+                const SizedBox(width: 10),
+                AppStatusPill(p.statusLabel!, tone: AppTone.info),
+              ],
+            ],
+          ),
         ),
         Container(
           decoration: t.cardDecoration,
@@ -262,7 +286,9 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
           const SizedBox(height: 8),
           AppNote(
             'Return ${ret.returnNo}: ${ret.statusLabel ?? 'requested'}'
-            '${ret.refundPaise > 0 ? ' · refund ${formatPaise(ret.refundPaise)}' : ''}',
+            // The server's label may already carry the amount
+            // ("Refunded ₹150"); don't say it twice.
+            '${ret.refundPaise > 0 && !(ret.statusLabel ?? '').contains(formatPaise(ret.refundPaise)) ? ' · refund ${formatPaise(ret.refundPaise)}' : ''}',
             tone: AppTone.muted,
           ),
         ],
@@ -632,19 +658,29 @@ class _CancelItemsSheetState extends ConsumerState<_CancelItemsSheet> {
   String? _reason;
   bool _busy = false;
   String? _error;
+  String? _itemsError;
+  String? _reasonError;
 
   Future<void> _submit() async {
     final items = {
       for (final e in _qty.entries)
         if (e.value > 0) e.key: e.value,
     };
-    if (items.isEmpty || _reason == null) {
-      setState(() => _error = 'Pick at least one item and a reason.');
+    final itemsError = items.isEmpty ? 'Choose how many of an item to cancel.' : null;
+    final reasonError = _reason == null ? 'Please choose a reason.' : null;
+    if (itemsError != null || reasonError != null) {
+      setState(() {
+        _itemsError = itemsError;
+        _reasonError = reasonError;
+        _error = null;
+      });
       return;
     }
     setState(() {
       _busy = true;
       _error = null;
+      _itemsError = null;
+      _reasonError = null;
     });
     final r = await ref.read(storeRepositoryProvider).cancelItems(
           orderNo: widget.order.orderNo,
@@ -672,15 +708,23 @@ class _CancelItemsSheetState extends ConsumerState<_CancelItemsSheet> {
           items: widget.package.items,
           maxOf: (i) => i.cancellableQty,
           qty: _qty,
-          onChanged: (id, q) => setState(() => _qty[id] = q),
+          onChanged: (id, q) => setState(() {
+            _qty[id] = q;
+            _itemsError = null;
+          }),
         ),
-        const AppSectionLabel('Reason'),
+        AppFieldError(_itemsError),
+        const AppSectionLabel('Reason', required: true),
         AppChoiceChips<String>(
           options: widget.order.cancelReasons,
           selected: _reason,
-          onSelected: (v) => setState(() => _reason = v),
+          onSelected: (v) => setState(() {
+            _reason = v;
+            _reasonError = null;
+          }),
           labelOf: (v) => v,
         ),
+        AppFieldError(_reasonError),
         const SizedBox(height: 12),
         Text(
           'The refund goes to your original payment method in 5–7 working days.',
@@ -714,6 +758,9 @@ class _ReturnSheetState extends ConsumerState<_ReturnSheet> {
   ReturnReason? _reason;
   bool _busy = false;
   String? _error;
+  String? _itemsError;
+  String? _reasonError;
+  String? _photoError;
 
   bool get _photoRequired =>
       _reason != null && widget.order.photoRequiredFor.contains(_reason!.key);
@@ -726,7 +773,12 @@ class _ReturnSheetState extends ConsumerState<_ReturnSheet> {
 
   Future<void> _addPhoto() async {
     final f = await pickDocumentOrPhoto(context, allowPdf: false);
-    if (f != null) setState(() => _photos.add(f));
+    if (f != null) {
+      setState(() {
+        _photos.add(f);
+        _photoError = null;
+      });
+    }
   }
 
   Future<void> _submit() async {
@@ -734,17 +786,26 @@ class _ReturnSheetState extends ConsumerState<_ReturnSheet> {
       for (final e in _qty.entries)
         if (e.value > 0) e.key: e.value,
     };
-    if (items.isEmpty || _reason == null) {
-      setState(() => _error = 'Pick at least one item and a reason.');
-      return;
-    }
-    if (_photoRequired && _photos.isEmpty) {
-      setState(() => _error = 'Please add a photo for this reason.');
+    final itemsError = items.isEmpty ? 'Choose how many of an item to return.' : null;
+    final reasonError = _reason == null ? 'Please choose a reason.' : null;
+    final photoError = _photoRequired && _photos.isEmpty
+        ? 'Please add a photo for this reason.'
+        : null;
+    if (itemsError != null || reasonError != null || photoError != null) {
+      setState(() {
+        _itemsError = itemsError;
+        _reasonError = reasonError;
+        _photoError = photoError;
+        _error = null;
+      });
       return;
     }
     setState(() {
       _busy = true;
       _error = null;
+      _itemsError = null;
+      _reasonError = null;
+      _photoError = null;
     });
     final r = await ref.read(storeRepositoryProvider).requestReturn(
           vendorOrderId: widget.package.id,
@@ -775,22 +836,34 @@ class _ReturnSheetState extends ConsumerState<_ReturnSheet> {
           items: widget.package.items,
           maxOf: (i) => i.returnableQty,
           qty: _qty,
-          onChanged: (id, q) => setState(() => _qty[id] = q),
+          onChanged: (id, q) => setState(() {
+            _qty[id] = q;
+            _itemsError = null;
+          }),
         ),
-        const AppSectionLabel('Reason'),
+        AppFieldError(_itemsError),
+        const AppSectionLabel('Reason', required: true),
         AppChoiceChips<ReturnReason>(
           options: widget.order.returnReasons,
           selected: _reason,
-          onSelected: (v) => setState(() => _reason = v),
+          onSelected: (v) => setState(() {
+            _reason = v;
+            _reasonError = null;
+            if (!_photoRequired) _photoError = null;
+          }),
           labelOf: (v) => v.label,
         ),
+        AppFieldError(_reasonError),
         AppLabeledField(
           label: 'Note · optional',
           controller: _note,
           maxLines: 2,
           textCapitalization: TextCapitalization.sentences,
         ),
-        AppSectionLabel(_photoRequired ? 'Photos · required' : 'Photos · optional'),
+        AppSectionLabel(
+          _photoRequired ? 'Photos' : 'Photos · optional',
+          required: _photoRequired,
+        ),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -822,6 +895,7 @@ class _ReturnSheetState extends ConsumerState<_ReturnSheet> {
               ),
           ],
         ),
+        AppFieldError(_photoError),
         if (_error != null) ...[
           const SizedBox(height: 10),
           AppNote(_error!, tone: AppTone.err),
@@ -848,6 +922,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
   final _body = TextEditingController();
   bool _busy = false;
   String? _error;
+  String? _ratingError;
 
   @override
   void dispose() {
@@ -858,12 +933,16 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
 
   Future<void> _submit() async {
     if (_rating == 0) {
-      setState(() => _error = 'Tap the stars to rate.');
+      setState(() {
+        _ratingError = 'Tap the stars to rate.';
+        _error = null;
+      });
       return;
     }
     setState(() {
       _busy = true;
       _error = null;
+      _ratingError = null;
     });
     final r = await ref.read(storeRepositoryProvider).review(
           orderItemId: widget.item.id,
@@ -889,13 +968,16 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
     return _SheetFrame(
       title: 'Rate ${widget.item.name}',
       children: [
-        const SizedBox(height: 14),
+        const AppFieldLabel('Your rating', top: 14, required: true),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             for (var i = 1; i <= 5; i++)
               GestureDetector(
-                onTap: () => setState(() => _rating = i),
+                onTap: () => setState(() {
+                  _rating = i;
+                  _ratingError = null;
+                }),
                 child: Padding(
                   padding: const EdgeInsets.all(6),
                   child: AppIcon(
@@ -907,6 +989,7 @@ class _ReviewSheetState extends ConsumerState<_ReviewSheet> {
               ),
           ],
         ),
+        AppFieldError(_ratingError),
         AppLabeledField(
           label: 'Title · optional',
           controller: _title,

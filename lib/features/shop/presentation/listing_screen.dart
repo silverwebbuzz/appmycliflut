@@ -37,16 +37,23 @@ class _ListingScreenState extends ConsumerState<ListingScreen> {
   }
 
   Future<void> _load() async {
-    final r = await ref.read(storeRepositoryProvider).listing(_query);
-    if (mounted) setState(() => _result = r);
+    final query = _query;
+    final r = await ref.read(storeRepositoryProvider).listing(query);
+    // Ignore a late answer for a filter that has since been changed.
+    if (mounted && query == _query) setState(() => _result = r);
   }
 
   Future<void> _loadMore(ListingPage current) async {
+    final query = _query;
     setState(() => _loadingMore = true);
     final r = await ref
         .read(storeRepositoryProvider)
-        .listing(_query, page: current.page + 1);
+        .listing(query, page: current.page + 1);
     if (!mounted) return;
+    if (query != _query) {
+      setState(() => _loadingMore = false);
+      return;
+    }
     setState(() {
       _loadingMore = false;
       if (r case ApiSuccess(:final value)) _result = ApiSuccess(current.append(value));
@@ -300,7 +307,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     return AppSubPage(
-      title: 'All categories',
+      title: 'All Categories',
       fallbackRoute: '/shop',
       children: switch (r) {
         null => const [AppLoadingView()],

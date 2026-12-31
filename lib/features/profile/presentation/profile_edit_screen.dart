@@ -57,6 +57,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   bool _photoBusy = false;
   String? _error;
 
+  /// Shown under the name and email fields.
+  String? _nameError;
+  String? _emailError;
+
   @override
   void initState() {
     super.initState();
@@ -128,8 +132,23 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   }
 
   Future<void> _save() async {
-    if (_text[ProfileFields.name]!.text.trim().isEmpty) {
-      setState(() => _error = 'Your name cannot be empty.');
+    // Check every field at once so all problems show together.
+    final nameError = _text[ProfileFields.name]!.text.trim().isEmpty
+        ? 'Your name cannot be empty.'
+        : null;
+    // Catch typos before the round trip; the server also rejects them
+    // (400 invalid_email) and keeps the saved one. Empty clears it.
+    final email = _text[ProfileFields.email]!.text.trim();
+    final emailError = email.isNotEmpty &&
+            !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(email)
+        ? 'Please enter a valid email address.'
+        : null;
+    if (nameError != null || emailError != null) {
+      setState(() {
+        _nameError = nameError;
+        _emailError = emailError;
+        _error = null;
+      });
       return;
     }
     final changes = _changes();
@@ -140,6 +159,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     setState(() {
       _saving = true;
       _error = null;
+      _nameError = null;
+      _emailError = null;
     });
     final r = await ref.read(profileRepositoryProvider).save(changes);
     if (!mounted) return;
@@ -148,8 +169,16 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       case ApiSuccess():
         showAppSnack(context, 'Profile saved');
         context.pop(true);
-      case ApiFailure():
-        setState(() => _error = friendlyMessage(r));
+      case ApiFailure(:final error):
+        setState(() {
+          if (error == 'name_required') {
+            _nameError = 'Your name cannot be empty.';
+          } else if (error == 'invalid_email') {
+            _emailError = 'Please enter a valid email address.';
+          } else {
+            _error = friendlyMessage(r);
+          }
+        });
     }
   }
 
@@ -226,7 +255,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     return AppSubPage(
-      title: 'Edit profile',
+      title: 'Edit Profile',
       fallbackRoute: '/more',
       bottomBar: r is ApiSuccess
           ? AppPrimaryButton(label: 'Save changes', busy: _saving, onPressed: _save)
@@ -277,15 +306,24 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         label: 'Full name',
         controller: c(ProfileFields.name),
         textCapitalization: TextCapitalization.words,
+        required: true,
+        error: _nameError,
+        onChanged: (_) {
+          if (_nameError != null) setState(() => _nameError = null);
+        },
       ),
       AppLabeledField(
         label: 'Email · for reports',
         controller: c(ProfileFields.email),
         hint: 'you@example.com',
         keyboardType: TextInputType.emailAddress,
+        error: _emailError,
+        onChanged: (_) {
+          if (_emailError != null) setState(() => _emailError = null);
+        },
       ),
 
-      const AppSectionLabel('Login number'),
+      const AppFieldLabel('Login number'),
       Container(
         decoration: t.cardDecoration,
         padding: const EdgeInsets.all(14),
@@ -311,7 +349,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         keyboardType: TextInputType.phone,
       ),
 
-      const AppSectionLabel('Date of birth'),
+      const AppFieldLabel('Date of birth'),
       AppPickerTile(
         glyph: AppGlyph.calendar,
         label: _dob == null ? 'Pick a date' : formatDate(_dob),
@@ -319,7 +357,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         onClear: _dob == null ? null : () => setState(() => _dob = null),
       ),
       if (o.genders.isNotEmpty) ...[
-        const AppSectionLabel('Gender'),
+        const AppFieldLabel('Gender'),
         AppChoiceChips<String>(
           options: o.genders,
           selected: _gender,
@@ -328,7 +366,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         ),
       ],
       if (o.bloodGroups.isNotEmpty) ...[
-        const AppSectionLabel('Blood group'),
+        const AppFieldLabel('Blood group'),
         AppChoiceChips<String>(
           options: o.bloodGroups,
           selected: _blood,
@@ -337,7 +375,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         ),
       ],
       if (o.vegTypes.isNotEmpty) ...[
-        const AppSectionLabel('Diet'),
+        const AppFieldLabel('Diet'),
         AppChoiceChips<String>(
           options: o.vegTypes,
           selected: _veg,

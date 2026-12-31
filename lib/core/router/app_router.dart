@@ -17,6 +17,7 @@ import '../../features/health_tips/presentation/health_tips_screen.dart';
 import '../../features/health_tips/presentation/saved_health_tips_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/labs/presentation/labs_screen.dart';
+import '../../features/more/presentation/help_screen.dart';
 import '../../features/more/presentation/more_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_edit_screen.dart';
@@ -90,7 +91,11 @@ GoRouter createAppRouter() {
             routes: [
               GoRoute(
                 path: '/doctors',
-                builder: (context, state) => const DoctorsSearchScreen(),
+                // `?spec=cardio&q=…` pre-filters (Home specialty cards).
+                builder: (context, state) => DoctorsSearchScreen(
+                  initialSpec: state.uri.queryParameters['spec'],
+                  initialQuery: state.uri.queryParameters['q'],
+                ),
               ),
             ],
           ),
@@ -104,6 +109,19 @@ GoRouter createAppRouter() {
                 ),
               ],
             ),
+          // Bookings tab (My visits).
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/appointments',
+                // ?tab=upcoming|requests|past&n=… (a tapped notification).
+                builder: (context, state) => AppointmentsScreen(
+                  tab: state.uri.queryParameters['tab'],
+                  openKey: state.uri.queryParameters['n'],
+                ),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -112,6 +130,7 @@ GoRouter createAppRouter() {
               ),
             ],
           ),
+          // Health tab (My Health: records, family, saved doctors).
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -120,22 +139,18 @@ GoRouter createAppRouter() {
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/more',
-                builder: (context, state) => const MoreScreen(),
-              ),
-            ],
-          ),
         ],
       ),
-      // Appointments is no longer a tab, but remains a full-screen route:
-      // Home and the booking confirmation still navigate to it.
+      // Profile & Settings: opened from Home and the My Health gear.
       GoRoute(
-        path: '/appointments',
+        path: '/more',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) => const AppointmentsScreen(),
+        builder: (context, state) => const MoreScreen(),
+      ),
+      GoRoute(
+        path: '/help',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const HelpScreen(),
       ),
       GoRoute(
         path: '/doctors/:id',

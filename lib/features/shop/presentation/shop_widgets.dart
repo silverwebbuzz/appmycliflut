@@ -43,22 +43,16 @@ class PriceLine extends StatelessWidget {
       children: [
         Text(
           '${from ? 'From ' : ''}${formatPaise(pricePaise)}',
-          // Manrope: Sora has no ₹ glyph.
-          style: TextStyle(
-            fontFamily: kFontBody,
-            fontSize: size,
-            fontWeight: FontWeight.w800,
+          style: AppText.mono(
+            size: size + 1,
+            weight: FontWeight.w600,
             color: t.ink,
           ),
         ),
         if (mrpPaise != null && mrpPaise! > pricePaise)
           Text(
             formatPaise(mrpPaise!),
-            style: TextStyle(
-              fontFamily: kFontBody,
-              fontSize: size * 0.75,
-              fontWeight: FontWeight.w600,
-              color: t.sub,
+            style: AppText.mono(size: size * 0.8, color: t.sub).copyWith(
               decoration: TextDecoration.lineThrough,
             ),
           ),
@@ -127,76 +121,109 @@ class ProductGridCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final p = product;
+    final brand = p.brand ?? p.sellerName;
+    void open() => context.push('/shop/p/${p.slug}');
     return SizedBox(
       width: width,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => context.push('/shop/p/${p.slug}'),
+          onTap: open,
           borderRadius: BorderRadius.circular(AppRadii.card),
           child: Ink(
             decoration: t.cardDecoration,
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Stack(
                   children: [
                     AspectRatio(
-                      aspectRatio: 1.25,
-                      child: AppNetImage(
-                        p.image,
-                        radius: AppRadii.card - 1,
-                        fit: BoxFit.contain,
+                      aspectRatio: 1.15,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: t.field,
+                          borderRadius: BorderRadius.circular(AppRadii.md),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: AppNetImage(
+                          p.image,
+                          radius: AppRadii.md,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                     if (p.offPct > 0)
                       Positioned(
-                        top: 8,
-                        left: 8,
+                        top: 6,
+                        left: 6,
                         child: _OffBadge(p.offPct),
                       ),
                     if (!p.inStock)
                       const Positioned(
-                        bottom: 8,
-                        left: 8,
+                        bottom: 6,
+                        left: 6,
                         child: AppStatusPill('Out of stock', tone: AppTone.muted),
                       ),
                   ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _brandLine(p),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _brandStyle(t),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        p.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: kFontBody,
-                          fontSize: 12.5,
-                          height: 1.35,
-                          fontWeight: FontWeight.w700,
-                          color: t.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      RatingLine(avg: p.ratingAvg, count: p.ratingCount),
-                      const SizedBox(height: 6),
-                      PriceLine(
+                const SizedBox(height: 10),
+                if (brand != null && brand.isNotEmpty) ...[
+                  _BrandChip(brand),
+                  const SizedBox(height: 6),
+                ],
+                Text(
+                  p.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: kFontBody,
+                    fontSize: 14,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
+                    color: t.ink,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                RatingLine(avg: p.ratingAvg, count: p.ratingCount),
+                const Spacer(),
+                const SizedBox(height: 8),
+                Divider(height: 1, color: t.line),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: PriceLine(
                         pricePaise: p.pricePaise,
                         mrpPaise: p.mrpPaise,
                         from: p.priceFrom,
+                        size: 13,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 6),
+                    // Variant and quantity are chosen on the product page.
+                    Material(
+                      color: t.brand,
+                      borderRadius: BorderRadius.circular(10),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: open,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 7),
+                          child: Text(
+                            'View',
+                            style: TextStyle(
+                              fontFamily: kFontBody,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.onBrand,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -209,10 +236,18 @@ class ProductGridCard extends StatelessWidget {
 
 /// Row card (listings, wishlist).
 class ProductRowCard extends StatelessWidget {
-  const ProductRowCard({super.key, required this.product, this.trailing});
+  const ProductRowCard({
+    super.key,
+    required this.product,
+    this.trailing,
+    this.onReturned,
+  });
 
   final ProductCard product;
   final Widget? trailing;
+
+  /// Called after the product page closes (the wishlist reloads).
+  final VoidCallback? onReturned;
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +258,10 @@ class ProductRowCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => context.push('/shop/p/${p.slug}'),
+          onTap: () async {
+            await context.push('/shop/p/${p.slug}');
+            onReturned?.call();
+          },
           borderRadius: BorderRadius.circular(AppRadii.card),
           child: Ink(
             decoration: t.cardDecoration,
@@ -278,6 +316,37 @@ class ProductRowCard extends StatelessWidget {
   }
 }
 
+/// Soft tag above the product name ("Wellness", "Devices" in the design);
+/// the store gives brand or seller, which is what it shows.
+class _BrandChip extends StatelessWidget {
+  const _BrandChip(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: t.brandSoft,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: kFontBody,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: t.isDark ? t.brand : t.brandDeep,
+        ),
+      ),
+    );
+  }
+}
+
 class _OffBadge extends StatelessWidget {
   const _OffBadge(this.pct);
 
@@ -305,40 +374,18 @@ class _OffBadge extends StatelessWidget {
   }
 }
 
-/// Square cart button with the item-count badge, as in the shop header.
+/// Round cart button with the item-count badge, as in the store header.
 class CartButton extends ConsumerWidget {
   const CartButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = AppTokens.of(context);
     final count = ref.watch(cartCountProvider);
-    return GestureDetector(
+    return AppCircleButton(
+      glyph: AppGlyph.cart,
+      tooltip: 'Cart',
       onTap: () => context.push('/shop/cart'),
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: t.cardDecoration.copyWith(
-                borderRadius: BorderRadius.circular(AppRadii.md),
-              ),
-              child: AppIcon(AppGlyph.cart, color: t.ink, size: 18),
-            ),
-            if (count > 0)
-              Positioned(
-                top: -4,
-                right: 0,
-                child: CountBadge(count),
-              ),
-          ],
-        ),
-      ),
+      badge: count > 0 ? CountBadge(count) : null,
     );
   }
 }
@@ -401,7 +448,7 @@ class QtyStepper extends StatelessWidget {
             child: Text(
               s,
               style: TextStyle(
-                fontFamily: kFontHeading,
+                fontFamily: kFontBody,
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
                 color: on && enabled ? t.brand : t.sub.withValues(alpha: 0.4),
@@ -411,8 +458,9 @@ class QtyStepper extends StatelessWidget {
         );
     return Container(
       decoration: BoxDecoration(
-        color: t.chip,
+        color: t.field,
         borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.fieldLine),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -423,10 +471,9 @@ class QtyStepper extends StatelessWidget {
             child: Text(
               '$qty',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: kFontHeading,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
+              style: AppText.mono(
+                size: 13.5,
+                weight: FontWeight.w600,
                 color: t.ink,
               ),
             ),
@@ -456,8 +503,18 @@ class FloatingCartBar extends ConsumerWidget {
     return GestureDetector(
       onTap: () => context.push('/shop/cart'),
       child: Container(
-        decoration: t.heroDecoration(radius: AppRadii.card),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        decoration: BoxDecoration(
+          color: const Color(0xFF13252A),
+          borderRadius: BorderRadius.circular(AppRadii.card),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.18),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
         child: Row(
           children: [
             Expanded(
@@ -465,34 +522,54 @@ class FloatingCartBar extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${cart.count} item${cart.count == 1 ? '' : 's'} · '
-                    '${formatPaise(s.grandTotalPaise)}',
+                    '${cart.count} item${cart.count == 1 ? '' : 's'} in cart · $note',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: kFontBody,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: onBrand,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColorsLight.accent,
                     ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
-                    note,
-                    style: TextStyle(
-                      fontFamily: kFontBody,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: onBrand.withValues(alpha: 0.7),
+                    formatPaise(s.grandTotalPaise),
+                    style: AppText.mono(
+                      size: 17,
+                      weight: FontWeight.w600,
+                      color: onBrand,
                     ),
                   ),
                 ],
               ),
             ),
-            const Text(
-              'View cart →',
-              style: TextStyle(
-                fontFamily: kFontBody,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: onBrand,
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColorsLight.accent,
+                borderRadius: BorderRadius.circular(AppRadii.md),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Checkout',
+                    style: TextStyle(
+                      fontFamily: kFontBody,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: t.isDark ? t.onAccent : AppColorsLight.onMint,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  AppIcon(
+                    AppGlyph.arrowForward,
+                    size: 18,
+                    color: t.isDark ? t.onAccent : AppColorsLight.onMint,
+                  ),
+                ],
               ),
             ),
           ],
@@ -511,13 +588,13 @@ class ProductStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 262,
+      height: 304,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
         itemCount: products.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (_, i) => ProductGridCard(product: products[i], width: 156),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (_, i) => ProductGridCard(product: products[i], width: 164),
       ),
     );
   }
@@ -541,7 +618,7 @@ class ProductGrid extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: ProductGridCard(product: products[i])),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: i + 1 < products.length
                         ? ProductGridCard(product: products[i + 1])
@@ -581,7 +658,7 @@ void openPromoLink(BuildContext context, String? link) {
 
   if (seg.first != 'store') {
     // An in-app path such as /doctors or /records.
-    const tabs = {'home', 'doctors', 'records', 'more', 'shop'};
+    const tabs = {'home', 'doctors', 'appointments', 'records', 'shop'};
     final path = '/${seg.join('/')}';
     tabs.contains(seg.first) ? context.go(path) : context.push(path);
     return;

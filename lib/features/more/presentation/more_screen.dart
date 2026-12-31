@@ -4,24 +4,22 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_result.dart';
-import '../../../core/network/providers.dart';
-import '../../../core/push/push_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_mode_provider.dart';
-import '../../../core/widgets/app_scaffold.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_ui.dart';
 import '../../app_update/data/app_update_repository.dart';
-import '../../auth/data/auth_providers.dart';
 import '../../family/data/family_providers.dart';
 import '../../family/data/family_repository.dart';
 import '../../profile/data/profile_providers.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/presentation/profile_avatar.dart';
-import '../../shop/data/cart_controller.dart';
 import '../../shop/data/points_providers.dart';
+import 'logout_action.dart';
 import 'push_settings_section.dart';
 
-/// More tab — profile, family, shop and health shortcuts, settings, sign-out.
+/// Profile & Settings: profile, alerts, family, shortcuts, appearance, legal
+/// and sign-out. Opened from the Home avatar and the My Health gear.
 ///
 /// Profile and family come from `profile.php` / `family.php`. Signed out (or
 /// in test mode) the cards fall back to a sign-in prompt; the settings and
@@ -93,195 +91,221 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     }
   }
 
-  Future<void> _logout() async {
-    final ok = await confirmAction(
-      context,
-      title: 'Log out?',
-      message: 'You will need your mobile number to sign back in.',
-      confirmLabel: 'Log out',
-    );
-    if (!ok) return;
-
-    // Doc 16 §4.5 order: push unregister → deleteToken → server logout →
-    // local data + notifications on screen. Each step runs even if one fails.
-    final storage = ref.read(sessionStorageProvider);
-    bool hasSession;
-    try {
-      hasSession = await storage.hasToken();
-    } catch (_) {
-      hasSession = false;
-    }
-    await PushService.instance.signOut(
-      api: ref.read(apiClientProvider),
-      hasServerSession: hasSession,
-      serverLogout: () => ref.read(authRepositoryProvider).logout(),
-      clearLocalData: storage.clearAllSession,
-    );
-    ProfileAvatar.evict();
-    ref.invalidate(cartControllerProvider);
-    ref.invalidate(pointsSummaryProvider);
-    if (mounted) context.go('/login');
-  }
+  void _openLegal(String path) => launchUrl(
+        Uri.parse('https://eclinicpro.com/$path'),
+        mode: LaunchMode.externalApplication,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
     final mode = ref.watch(themeModeProvider);
     final family = _family;
+    final version = switch (ref.watch(appVersionLabelProvider)) {
+      AsyncData(:final value) => value,
+      _ => null,
+    };
 
-    return RefreshIndicator(
+    return AppSubPage(
+      title: 'Profile & Settings',
       onRefresh: _load,
-      child: AppTabPage(
-        title: 'Profile',
-        children: [
-          _ProfileCard(
-            result: _profile,
-            onEdit: () => _push('/profile/edit'),
-          ),
+      children: [
+        _ProfileCard(
+          result: _profile,
+          onEdit: () => _push('/profile/edit'),
+        ),
+        const SizedBox(height: 18),
 
-          if (family is ApiSuccess<FamilyListResult>) ...[
-            const AppSectionLabel('Family members'),
-            AppGroup(
-              children: [
-                for (final m in family.value.members.where((m) => !m.isSelf))
-                  AppGroupRow(
-                    label: m.name,
-                    sub: m.subtitle,
-                    leading: AppInitialsTile(
-                      text: m.initials ?? m.name[0],
-                      size: 38,
-                      tone: AppTone.warn,
-                    ),
-                    onTap: () => _push('/family/${m.id}'),
+        // Alerts + family, as in the reference's first group.
+        AppGroup(
+          children: [
+            if (_profile case ApiSuccess(:final value))
+              AppGroupRow(
+                glyph: AppGlyph.alerts,
+                label: 'Appointment & order alerts',
+                sub: 'WhatsApp reminders and updates',
+                trailing: Switch.adaptive(
+                  value: _waPending ?? value.profile.waOptIn,
+                  onChanged: _waPending == null ? _setWhatsApp : null,
+                ),
+              ),
+            if (family is ApiSuccess<FamilyListResult>) ...[
+              for (final m in family.value.members.where((m) => !m.isSelf))
+                AppGroupRow(
+                  label: m.name,
+                  sub: m.subtitle,
+                  leading: AppInitialsTile(
+                    text: m.initials ?? m.name[0],
+                    size: 34,
+                    tone: AppTone.warn,
+                    circle: true,
                   ),
-                if (family.value.canAdd)
-                  AppGroupRow(
-                    label: 'Add family member',
-                    emphasised: true,
-                    last: true,
-                    onTap: () => _push('/family/new'),
-                  )
-                else
-                  AppGroupRow(
-                    label: 'Family is full (${family.value.maxMembers} max)',
-                    last: true,
-                  ),
-              ],
+                  onTap: () => _push('/family/${m.id}'),
+                ),
+              if (family.value.canAdd)
+                AppGroupRow(
+                  glyph: AppGlyph.people,
+                  label: 'Add family member',
+                  sub: '${family.value.members.where((m) => !m.isSelf).length}'
+                      ' of ${family.value.maxMembers} added',
+                  last: true,
+                  onTap: () => _push('/family/new'),
+                )
+              else
+                AppGroupRow(
+                  glyph: AppGlyph.people,
+                  label: 'Family Members',
+                  sub: 'Family is full (${family.value.maxMembers} max)',
+                  last: true,
+                ),
+            ] else
+              AppGroupRow(
+                glyph: AppGlyph.people,
+                label: 'Family Members',
+                sub: 'Sign in to manage family profiles',
+                last: true,
+              ),
+          ],
+        ),
+
+        const PushSettingsSection(),
+
+        const AppSectionLabel('Health'),
+        AppGroup(
+          children: [
+            AppGroupRow(
+              glyph: AppGlyph.calendar,
+              label: 'My visits',
+              onTap: () => context.go('/appointments'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.clock,
+              label: 'Live queue',
+              onTap: () => context.push('/queue'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.bookmark,
+              label: 'Saved doctors',
+              onTap: () => context.push('/saved-doctors'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.spa,
+              label: 'Health tips',
+              sub: 'Recipes, exercises & everyday habits',
+              onTap: () => context.push('/health-tips'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.bookmarkFilled,
+              label: 'Saved health tips',
+              last: true,
+              onTap: () => context.push('/health-tips/saved'),
             ),
           ],
+        ),
 
-          const AppSectionLabel('Health'),
-          AppGroup(
-            children: [
+        const AppSectionLabel('Store'),
+        AppGroup(
+          children: [
+            AppGroupRow(
+              glyph: AppGlyph.receipt,
+              label: 'My orders',
+              onTap: () => context.push('/shop/orders'),
+            ),
+            // Only while the server has points switched on.
+            if (ref.watch(pointsEntryVisibleProvider))
               AppGroupRow(
-                label: 'My visits',
-                onTap: () => context.push('/appointments'),
+                glyph: AppGlyph.gift,
+                label: 'Points & Refer',
+                onTap: () => context.push('/shop/points'),
               ),
-              AppGroupRow(
-                label: 'Live queue',
-                onTap: () => context.push('/queue'),
-              ),
-              AppGroupRow(
-                label: 'Saved doctors',
-                onTap: () => context.push('/saved-doctors'),
-              ),
-              AppGroupRow(
-                label: 'Health tips',
-                sub: 'Recipes, exercises & everyday habits',
-                onTap: () => context.push('/health-tips'),
-              ),
-              AppGroupRow(
-                label: 'Saved health tips',
-                last: true,
-                onTap: () => context.push('/health-tips/saved'),
-              ),
-            ],
-          ),
+            AppGroupRow(
+              glyph: AppGlyph.heart,
+              label: 'Wishlist',
+              onTap: () => context.push('/shop/wishlist'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.payments,
+              label: 'Saved Addresses',
+              last: true,
+              onTap: () => context.push('/shop/addresses'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
 
-          const AppSectionLabel('Shop'),
-          AppGroup(
-            children: [
-              AppGroupRow(
-                label: 'My orders',
-                onTap: () => context.push('/shop/orders'),
+        AppGroup(
+          children: [
+            AppGroupRow(
+              glyph: AppGlyph.darkMode,
+              label: 'Appearance',
+              trailing: _ThemeModePicker(
+                value: mode,
+                onChanged: (m) => ref.read(themeModeProvider.notifier).set(m),
               ),
-              // Only while the server has points switched on.
-              if (ref.watch(pointsEntryVisibleProvider))
-                AppGroupRow(
-                  label: 'Points & Refer',
-                  onTap: () => context.push('/shop/points'),
-                ),
-              AppGroupRow(
-                label: 'Wishlist',
-                onTap: () => context.push('/shop/wishlist'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.help,
+              label: 'Help & Support',
+              onTap: () => context.push('/help'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.policy,
+              label: 'Privacy policy',
+              onTap: () => _openLegal('privacy-policy'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.document,
+              label: 'Terms of use',
+              onTap: () => _openLegal('terms'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.receipt,
+              label: 'Refund policy',
+              onTap: () => _openLegal('refund-policy'),
+            ),
+            AppGroupRow(
+              glyph: AppGlyph.info,
+              label: version == null
+                  ? 'About eClinicPro'
+                  : 'About eClinicPro (v$version)',
+              last: true,
+              onTap: () => launchUrl(
+                Uri.parse('https://eclinicpro.com/'),
+                mode: LaunchMode.externalApplication,
               ),
-              AppGroupRow(
-                label: 'Saved addresses',
-                last: true,
-                onTap: () => context.push('/shop/addresses'),
-              ),
-            ],
-          ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
 
-          const AppSectionLabel('Settings'),
-          AppGroup(
-            children: [
-              AppGroupRow(
-                label: 'Appearance',
-                trailing: _ThemeModePicker(
-                  value: mode,
-                  onChanged: (m) => ref.read(themeModeProvider.notifier).set(m),
-                ),
-                last: _profile is! ApiSuccess<ProfileResult>,
-              ),
-              if (_profile case ApiSuccess(:final value))
-                AppGroupRow(
-                  label: 'WhatsApp updates',
-                  sub: 'Appointment reminders and order updates',
-                  last: true,
-                  trailing: Switch.adaptive(
-                    value: _waPending ?? value.profile.waOptIn,
-                    onChanged: _waPending == null ? _setWhatsApp : null,
+        Material(
+          color: t.redSoft,
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            onTap: () => confirmAndLogout(context, ref),
+            child: SizedBox(
+              height: 50,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AppIcon(AppGlyph.logout, color: t.red, size: 20),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Sign Out of eClinicPro',
+                    style: TextStyle(
+                      fontFamily: kFontBody,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: t.red,
+                    ),
                   ),
-                ),
-            ],
-          ),
-
-          const PushSettingsSection(),
-
-          const AppSectionLabel('Legal'),
-          AppGroup(
-            children: [
-              for (final (label, path, last) in const [
-                ('Privacy policy', 'privacy-policy', false),
-                ('Terms of use', 'terms', false),
-                ('Refund policy', 'refund-policy', true),
-              ])
-                AppGroupRow(
-                  label: label,
-                  last: last,
-                  onTap: () => launchUrl(
-                    Uri.parse('https://eclinicpro.com/$path'),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Destructive action uses --red-soft / --red, per the prototype.
-          AppSoftButton(label: 'Log out', tone: AppTone.err, onTap: _logout),
-          const SizedBox(height: 14),
-          Center(
-            child: Text(
-              switch (ref.watch(appVersionLabelProvider)) {
-                AsyncData(:final value) => 'eClinicPro · Version $value',
-                _ => 'eClinicPro',
-              },
-              style: Theme.of(context).textTheme.bodySmall,
+                ],
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -298,31 +322,31 @@ class _ProfileCard extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final r = result;
 
-    final (Widget avatar, String title, String sub, bool canEdit) = switch (r) {
+    final (Widget avatar, String title, String? phone, String sub, bool canEdit) =
+        switch (r) {
       ApiSuccess(:final value) => (
           ProfileAvatar(profile: value.profile),
           value.profile.name.isEmpty ? 'Your profile' : value.profile.name,
-          value.profile.summary.isEmpty
-              ? (value.profile.phone ?? 'Add your details')
-              : value.profile.summary,
+          value.profile.phone,
+          [
+            if ((value.profile.email ?? '').isNotEmpty) value.profile.email!,
+            if (value.profile.summary.isNotEmpty) value.profile.summary,
+          ].join(' · '),
           true,
         ),
       ApiFailure(:final isLoginRequired) => (
           const ProfileAvatarPlaceholder(),
           'Your profile',
+          null,
           isLoginRequired
               ? 'Sign in with WhatsApp to edit your profile'
               : friendlyMessage(r),
           false,
         ),
-      null => (const ProfileAvatarPlaceholder(), 'Loading…', '', false),
+      null => (const ProfileAvatarPlaceholder(), 'Loading…', null, '', false),
     };
 
-    return Container(
-      decoration: t.cardDecoration.copyWith(
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-      ),
-      padding: const EdgeInsets.all(16),
+    return AppCard(
       child: Row(
         children: [
           avatar,
@@ -332,24 +356,38 @@ class _ProfileCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: text.titleLarge),
-                const SizedBox(height: 2),
-                Text(sub, style: text.bodySmall),
+                if (phone != null && phone.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    phone,
+                    style: AppText.mono(size: 13, color: t.sub),
+                  ),
+                ],
+                if (sub.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(sub, style: text.bodySmall),
+                ],
               ],
             ),
           ),
           if (canEdit)
-            TextButton(onPressed: onEdit, child: const Text('Edit')),
+            AppSoftButton(
+              label: 'Edit',
+              compact: true,
+              height: 32,
+              onTap: onEdit,
+            ),
         ],
       ),
     );
   }
 }
 
-/// Three-way appearance control (System / Light / Dark).
+/// Three-way appearance control (Auto / Light / Dark).
 ///
-/// The prototype shows a plain dark-mode switch, but a binary switch cannot
-/// express "follow the OS", which is the sensible default and what the app
-/// starts in. A segmented picker keeps that state reachable.
+/// A binary switch cannot express "follow the OS", which is the sensible
+/// default and what the app starts in. A segmented picker keeps that state
+/// reachable.
 class _ThemeModePicker extends StatelessWidget {
   const _ThemeModePicker({required this.value, required this.onChanged});
 
@@ -368,7 +406,7 @@ class _ThemeModePicker extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: t.chip,
+        color: t.field,
         borderRadius: BorderRadius.circular(AppRadii.sm),
       ),
       padding: const EdgeInsets.all(3),
@@ -383,9 +421,9 @@ class _ThemeModePicker extends StatelessWidget {
                 duration: const Duration(milliseconds: 150),
                 curve: Curves.easeOut,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 decoration: BoxDecoration(
-                  color: mode == value ? t.bg : Colors.transparent,
+                  color: mode == value ? t.brand : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -394,7 +432,7 @@ class _ThemeModePicker extends StatelessWidget {
                     fontFamily: kFontBody,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: mode == value ? t.ink : t.sub,
+                    color: mode == value ? t.onBrand : t.sub,
                   ),
                 ),
               ),

@@ -6,7 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -16,29 +16,48 @@ import '../network/api_client.dart';
 import '../network/api_result.dart';
 import '../storage/session_storage.dart';
 import '../widgets/app_ui.dart';
+import 'push_permission_screen.dart';
 import 'sign_out.dart';
 
 /// What the person just did, so the permission explanation fits it.
 enum PushAsk { booking, order }
 
+/// One switch in Settings → Notifications. [key] is the server's name
+/// (`push.php?action=settings`).
+enum PushCategory {
+  appointments('Booking updates', 'Requests sent, confirmed, declined or expired'),
+  cancellations('Cancellations', 'When a booking is cancelled or withdrawn'),
+  reschedules('Reschedules', 'New times and reschedule requests'),
+  reminders('Appointment reminders', 'A day before and 2 hours before'),
+  records('Prescriptions & reports', 'When a clinic shares one with you'),
+  orders('Orders', 'Payment and delivery updates');
+
+  const PushCategory(this.label, this.sub);
+  final String label;
+  final String sub;
+  String get key => name;
+}
+
 /// The account's notification switches (`push.php?action=settings`).
 /// `registered` is for this phone only; the switches are for the account.
+/// A switch the server doesn't send (older server) counts as on.
 class PushPrefs {
-  const PushPrefs({
-    required this.registered,
-    required this.appointments,
-    required this.orders,
-  });
+  const PushPrefs({required this.registered, required this.on});
 
   factory PushPrefs.fromJson(Map<String, dynamic> j) => PushPrefs(
         registered: j['registered'] == true,
-        appointments: j['appointments'] != false,
-        orders: j['orders'] != false,
+        on: {for (final c in PushCategory.values) c: j[c.key] != false},
       );
 
   final bool registered;
-  final bool appointments;
-  final bool orders;
+  final Map<PushCategory, bool> on;
+
+  bool operator [](PushCategory c) => on[c] ?? true;
+  bool get appointments => this[PushCategory.appointments];
+  bool get orders => this[PushCategory.orders];
+
+  PushPrefs copyWith(PushCategory c, bool value) =>
+      PushPrefs(registered: registered, on: {...on, c: value});
 }
 
 /// Push notifications. Server side and rules: document/16-push-notifications.md.
@@ -56,6 +75,7 @@ class PushService with WidgetsBindingObserver {
 
   static const channelAppointments = 'appointments';
   static const channelOrders = 'orders';
+  static const channelRecords = 'records';
 
   static const _channels = {
     channelAppointments: AndroidNotificationChannel(
@@ -68,6 +88,12 @@ class PushService with WidgetsBindingObserver {
       channelOrders,
       'Orders',
       description: 'Store order and delivery updates',
+      importance: Importance.high,
+    ),
+    channelRecords: AndroidNotificationChannel(
+      channelRecords,
+      'Prescriptions & reports',
+      description: 'When a clinic shares a prescription or report',
       importance: Importance.high,
     ),
   };
@@ -161,11 +187,46 @@ class PushService with WidgetsBindingObserver {
       });
       _lastGranted = await _granted();
       allowed.value = _lastGranted;
-      if (_lastGranted) await _registerCurrent();
+      if (_lastGranted) {
+        await _registerCurrent();
+      } else {
+        await askOnFirstOpen();
+      }
     } catch (e) {
       debugPrint('[push] sign-in step failed: ${e.runtimeType}');
     }
   }
+
+  /// The first time a signed-in person opens the app: the "Stay Updated"
+  /// screen, then Android's prompt if they choose "Enable Notifications".
+  /// Once per install, whatever the answer: after "Maybe Later" (or a
+  /// refusal at the system prompt) only Settings can turn it on, so the
+  /// person is never asked again and again.
+  Future<void> askOnFirstOpen() async {
+    if (!_ready || _api == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_kExplained) ?? false) return;
+      // Let Home appear first.
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      if (_api == null || !await _isEnabled() || await _granted()) return;
+      final nav = _router?.routerDelegate.navigatorKey.currentState;
+      if (nav == null || !nav.mounted) return;
+      await prefs.setBool(_kExplained, true);
+      final yes = await nav.push<bool>(MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const PushPermissionScreen(),
+      ));
+      if (yes == true) await requestPermissionAndRegister();
+    } catch (e) {
+      debugPrint('[push] first-open ask failed: ${e.runtimeType}');
+    }
+  }
+
+  /// Whether Android's own prompt has been shown on this install. After it,
+  /// a "no" can only be changed in the phone's settings.
+  Future<bool> systemPromptShown() async =>
+      (await SharedPreferences.getInstance()).getBool(_kRequested) ?? false;
 
   /// Permission turned on in the phone's settings while the app was away.
   @override
@@ -266,18 +327,15 @@ class PushService with WidgetsBindingObserver {
   Future<ApiResult<PushPrefs>> loadSettings(ApiClient api) async =>
       _prefs(await api.get('/push.php', queryParameters: {'action': 'settings'}));
 
+  /// Saves only the switches given; the others keep their value.
   Future<ApiResult<PushPrefs>> saveSettings(
-    ApiClient api, {
-    bool? appointments,
-    bool? orders,
-  }) async =>
+    ApiClient api,
+    Map<PushCategory, bool> changes,
+  ) async =>
       _prefs(await api.post(
         '/push.php',
         queryParameters: {'action': 'settings'},
-        data: {
-          'appointments': ?appointments,
-          'orders': ?orders,
-        },
+        data: {for (final e in changes.entries) e.key.key: e.value},
       ));
 
   static ApiResult<PushPrefs> _prefs(ApiResult<Map<String, dynamic>> r) =>
@@ -368,6 +426,13 @@ class PushService with WidgetsBindingObserver {
       _pendingRoute = route;
       return;
     }
+    // Signed in during this run (set by onSignedIn, cleared on sign-out or
+    // when the session ends): open at once. Reading secure storage can take
+    // seconds when the app has just woken up.
+    if (_api != null) {
+      _go(router, route);
+      return;
+    }
     if (!await isSignedIn()) {
       // Sign in first; OTP success opens it.
       _pendingRoute = route;
@@ -377,8 +442,19 @@ class PushService with WidgetsBindingObserver {
     _go(router, route);
   }
 
-  static void _go(GoRouter router, String route) =>
-      route == '/home' ? router.go('/home') : router.push(route);
+  /// Tab roots (Home, Bookings, Health) are switched to; anything else is
+  /// pushed. A Bookings link gets a fresh `n`, so the tab it names is shown
+  /// even when the Bookings screen is already open.
+  static void _go(GoRouter router, String route) {
+    if (route.startsWith('/appointments')) {
+      final sep = route.contains('?') ? '&' : '?';
+      router.go('$route${sep}n=${DateTime.now().microsecondsSinceEpoch}');
+    } else if (route == '/home' || route == '/records') {
+      router.go(route);
+    } else {
+      router.push(route);
+    }
+  }
 
   String _routeFromPayload(String? payload) {
     if (payload == null || payload.isEmpty) return '/home';
@@ -392,11 +468,30 @@ class PushService with WidgetsBindingObserver {
 
   /// Which screen a message opens. The `data` values only choose one of the
   /// app's own screens: never a URL, and nothing else is read from them.
+  ///
+  /// Bookings open on the tab where that booking now is: Upcoming for a
+  /// confirmed, moved or reminded visit, Requests for one still waiting,
+  /// Past for a cancelled, declined, withdrawn or expired one.
   @visibleForTesting
   static String routeFor(Map<String, dynamic> data) {
     final type = data['type']?.toString() ?? '';
     if (type.startsWith('appointment_') || type.startsWith('request_')) {
-      return '/appointments';
+      const tabs = {
+        'request_submitted': 'requests',
+        'request_reschedule_sent': 'requests',
+        'appointment_cancelled': 'past',
+        'request_declined': 'past',
+        'request_expired': 'past',
+        'request_withdrawn': 'past',
+        'request_cancelled': 'past',
+      };
+      return '/appointments?tab=${tabs[type] ?? 'upcoming'}';
+    }
+    if (type == 'record_prescription' || type == 'record_lab') {
+      final id = data['record_id']?.toString() ?? '';
+      return RegExp(r'^[1-9][0-9]{0,18}$').hasMatch(id)
+          ? '/records/${type == 'record_lab' ? 'lab' : 'rx'}/$id'
+          : '/records';
     }
     if (type.startsWith('order_')) {
       final no = data['order_no']?.toString() ?? '';
@@ -409,11 +504,16 @@ class PushService with WidgetsBindingObserver {
 
   // ------------------------------------------------------- while app is open
 
-  /// The channel a message goes to: `order_*` → orders, everything else
-  /// (appointments, requests, reminders, test, unknown) → appointments.
+  /// The channel a message goes to: `order_*` → orders, `record_*` →
+  /// records, everything else (appointments, requests, reminders, test,
+  /// unknown) → appointments.
   @visibleForTesting
-  static String channelIdFor(String? type) =>
-      (type ?? '').startsWith('order_') ? channelOrders : channelAppointments;
+  static String channelIdFor(String? type) {
+    final t = type ?? '';
+    if (t.startsWith('order_')) return channelOrders;
+    if (t.startsWith('record_')) return channelRecords;
+    return channelAppointments;
+  }
 
   Future<void> _showWhileOpen(RemoteMessage m) async {
     final n = m.notification;

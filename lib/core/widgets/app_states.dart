@@ -1,43 +1,41 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import 'app_icon.dart';
+import 'app_scaffold.dart';
+import 'app_ui.dart';
 
+/// Centred empty state, in the Stitch "System States" style.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
     required this.title,
     this.subtitle,
-    this.icon = Icons.inbox_outlined,
+    this.glyph = AppGlyph.calendar,
     this.actionLabel,
     this.onAction,
+    this.tone = AppTone.brand,
   });
 
   final String title;
   final String? subtitle;
-  final IconData icon;
+  final AppGlyph glyph;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final AppTone tone;
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: AppTokens.of(context).sub),
-            const SizedBox(height: 16),
-            Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-            if (subtitle != null) ...[
-              const SizedBox(height: 8),
-              Text(subtitle!, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
-            ],
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 20),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ],
+        padding: const EdgeInsets.all(16),
+        child: AppPlaceholder(
+          icon: glyph,
+          tone: tone,
+          title: title,
+          message: subtitle ?? '',
+          action: actionLabel != null && onAction != null
+              ? AppPrimaryButton(label: actionLabel!, onPressed: onAction)
+              : null,
         ),
       ),
     );
@@ -59,7 +57,8 @@ class AppErrorState extends StatelessWidget {
     return AppEmptyState(
       title: 'Something went wrong',
       subtitle: message,
-      icon: Icons.error_outline,
+      glyph: AppGlyph.error,
+      tone: AppTone.err,
       actionLabel: onRetry == null ? null : 'Retry',
       onAction: onRetry,
     );

@@ -37,6 +37,7 @@ class _FamilyMemberScreenState extends ConsumerState<FamilyMemberScreen> {
   bool _saving = false;
   bool _removing = false;
   String? _error;
+  String? _nameError;
 
   bool get _isNew => widget.memberId == null;
 
@@ -86,12 +87,16 @@ class _FamilyMemberScreenState extends ConsumerState<FamilyMemberScreen> {
 
   Future<void> _save(FamilyOptions options) async {
     if (_name.text.trim().isEmpty) {
-      setState(() => _error = 'Please enter a name.');
+      setState(() {
+        _nameError = 'Please enter a name.';
+        _error = null;
+      });
       return;
     }
     setState(() {
       _saving = true;
       _error = null;
+      _nameError = null;
     });
     final r = await ref.read(familyRepositoryProvider).save(
           memberId: widget.memberId,
@@ -141,7 +146,7 @@ class _FamilyMemberScreenState extends ConsumerState<FamilyMemberScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     return AppSubPage(
-      title: _isNew ? 'Add family member' : 'Family member',
+      title: _isNew ? 'Add Family Member' : 'Family Member',
       fallbackRoute: '/more',
       bottomBar: r is ApiSuccess<FamilyListResult>
           ? AppPrimaryButton(
@@ -179,9 +184,14 @@ class _FamilyMemberScreenState extends ConsumerState<FamilyMemberScreen> {
         controller: _name,
         hint: 'e.g. Meena Sharma',
         textCapitalization: TextCapitalization.words,
+        required: true,
+        error: _nameError,
+        onChanged: (_) {
+          if (_nameError != null) setState(() => _nameError = null);
+        },
       ),
       if (!isSelf && relations.isNotEmpty) ...[
-        const AppSectionLabel('Relationship'),
+        const AppFieldLabel('Relationship'),
         AppChoiceChips<String>(
           options: relations,
           selected: _relation,
@@ -190,7 +200,7 @@ class _FamilyMemberScreenState extends ConsumerState<FamilyMemberScreen> {
         ),
       ],
       if (o.genders.isNotEmpty) ...[
-        const AppSectionLabel('Gender'),
+        const AppFieldLabel('Gender'),
         AppChoiceChips<String>(
           options: o.genders,
           selected: _gender,
@@ -198,7 +208,7 @@ class _FamilyMemberScreenState extends ConsumerState<FamilyMemberScreen> {
           labelOf: genderLabel,
         ),
       ],
-      const AppSectionLabel('Date of birth · optional'),
+      const AppFieldLabel('Date of birth · optional'),
       AppPickerTile(
         glyph: AppGlyph.calendar,
         label: _dob == null ? 'Pick a date' : formatDate(_dob),
@@ -206,7 +216,7 @@ class _FamilyMemberScreenState extends ConsumerState<FamilyMemberScreen> {
         onClear: _dob == null ? null : () => setState(() => _dob = null),
       ),
       if (o.bloodGroups.isNotEmpty) ...[
-        const AppSectionLabel('Blood group · optional'),
+        const AppFieldLabel('Blood group · optional'),
         AppChoiceChips<String>(
           options: o.bloodGroups,
           selected: _blood,

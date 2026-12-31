@@ -536,6 +536,7 @@ class ProductDetail {
     this.webUrl,
     this.reviews = const [],
     this.related = const [],
+    this.affiliate,
   });
 
   final int id;
@@ -561,6 +562,10 @@ class ProductDetail {
   final String? webUrl;
   final List<Review> reviews;
   final List<ProductCard> related;
+
+  /// Non-null for partner (affiliate) products: no cart; open [Affiliate.url]
+  /// in the external browser. The cart API refuses these (`cannot_add`).
+  final Affiliate? affiliate;
 
   factory ProductDetail.fromJson(Map<String, dynamic> root) {
     final j = _map(root['product']);
@@ -592,6 +597,37 @@ class ProductDetail {
       webUrl: _str(j['web_url']),
       reviews: _list(root['reviews'], Review.fromJson),
       related: _list(root['related'], ProductCard.fromJson),
+      affiliate: Affiliate.maybe(j['affiliate']),
+    );
+  }
+}
+
+/// `affiliate{url, label, merchant, disclosure}` on store products
+/// (api/mobile/v1/_store.php). `url` is the site's own /store/go/{id}
+/// redirect, which records the click and forwards to the partner.
+class Affiliate {
+  const Affiliate({
+    required this.url,
+    required this.label,
+    this.merchant,
+    this.disclosure,
+  });
+
+  final String url;
+  final String label;
+  final String? merchant;
+  final String? disclosure;
+
+  static Affiliate? maybe(Object? raw) {
+    if (raw is! Map) return null;
+    final url = raw['url']?.toString() ?? '';
+    if (url.isEmpty) return null;
+    final label = raw['label']?.toString() ?? '';
+    return Affiliate(
+      url: url,
+      label: label.isEmpty ? 'Buy now' : label,
+      merchant: raw['merchant']?.toString(),
+      disclosure: raw['disclosure']?.toString(),
     );
   }
 }

@@ -2,23 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 
-
-TextStyle _sora({
-  double? fontSize,
-  FontWeight? fontWeight,
-  double? letterSpacing,
-  double? height,
-  Color? color,
-}) =>
-    TextStyle(
-      fontFamily: kFontHeading,
-      fontSize: fontSize,
-      fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
-      height: height,
-      color: color,
-    );
-
 TextStyle _manrope({
   double? fontSize,
   FontWeight? fontWeight,
@@ -35,55 +18,50 @@ TextStyle _manrope({
       color: color,
     );
 
-/// Builds the light and dark themes from the design tokens in
-/// [AppColors] / [AppTokens].
+/// Builds the light and dark themes from [AppTokens].
 ///
-/// Type follows the prototype: Sora for headings (w700/w800, tight
-/// tracking) and Manrope for body and UI labels (w400–w800). Radii are
-/// 16–20, never the Material default 12.
+/// Type follows the Stitch reference: Manrope throughout, w800 screen
+/// titles, w700 section and card titles, w500–w600 body; numbers use
+/// [kFontMono] via [AppText.mono]. Buttons and inputs are radius 12, cards 16.
 class AppTheme {
   const AppTheme._();
 
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 
-  /// Small-caps label style used for the prototype's section eyebrows,
-  /// e.g. "NEXT APPOINTMENT" — `font:800 11px; letter-spacing:.12em`.
+  /// Small label used above grouped content.
   static TextStyle eyebrow(BuildContext context) {
     final t = AppTokens.of(context);
-    return _manrope(
-      fontSize: 11,
-      fontWeight: FontWeight.w800,
-      letterSpacing: 0.12 * 11,
-      color: t.sub,
-    );
+    return _manrope(fontSize: 12, fontWeight: FontWeight.w600, color: t.sub);
   }
 
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final t = isDark ? AppTokens.dark : AppTokens.light;
 
-    // Monochrome scheme: the "primary" is ink, not a hue. Built by hand
-    // rather than fromSeed so Material cannot reintroduce a tint.
     final scheme = ColorScheme(
       brightness: brightness,
       primary: t.brand,
       onPrimary: t.onAccent,
       primaryContainer: t.brandSoft,
-      onPrimaryContainer: t.ink,
-      secondary: t.amber,
-      onSecondary: t.onAccent,
-      secondaryContainer: t.amberSoft,
-      onSecondaryContainer: t.amber,
+      onPrimaryContainer: t.brand,
+      secondary: t.accent,
+      onSecondary: t.onMint,
+      secondaryContainer: t.field,
+      onSecondaryContainer: t.brand,
+      tertiary: t.amber,
+      onTertiary: t.onAccent,
+      tertiaryContainer: t.amberSoft,
+      onTertiaryContainer: t.amber,
       surface: t.bg,
       onSurface: t.ink,
-      surfaceContainerLowest: t.bg,
+      surfaceContainerLowest: t.card,
       surfaceContainerLow: t.card,
-      surfaceContainer: t.card,
-      surfaceContainerHigh: t.chip,
-      surfaceContainerHighest: t.chip,
+      surfaceContainer: t.surface,
+      surfaceContainerHigh: t.field,
+      surfaceContainerHighest: t.field,
       onSurfaceVariant: t.sub,
-      outline: t.line,
+      outline: t.fieldLine,
       outlineVariant: t.line,
       error: t.red,
       onError: t.onAccent,
@@ -92,11 +70,15 @@ class AppTheme {
     );
 
     final textTheme = _textTheme(t);
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadii.md),
+    );
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
+      fontFamily: kFontBody,
       scaffoldBackgroundColor: t.bg,
       canvasColor: t.bg,
       dividerColor: t.line,
@@ -106,20 +88,22 @@ class AppTheme {
       primaryTextTheme: textTheme,
 
       appBarTheme: AppBarTheme(
-        backgroundColor: t.bg,
+        backgroundColor: t.surface,
         foregroundColor: t.ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleTextStyle: _sora(
-          fontSize: 18,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.02 * 18,
+        centerTitle: true,
+        shape: Border(bottom: BorderSide(color: t.line)),
+        titleTextStyle: _manrope(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
           color: t.ink,
         ),
-        systemOverlayStyle:
-            isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        systemOverlayStyle: (isDark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark)
+            .copyWith(statusBarColor: Colors.transparent),
       ),
 
       cardTheme: CardThemeData(
@@ -137,66 +121,81 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: t.brand,
           foregroundColor: t.onAccent,
-          disabledBackgroundColor: t.chip,
+          disabledBackgroundColor: t.field,
           disabledForegroundColor: t.sub,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(50),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
           elevation: 0,
-          textStyle: _manrope(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.card),
-          ),
+          textStyle: _manrope(fontSize: 15, fontWeight: FontWeight.w700),
+          shape: buttonShape,
+        ),
+      ),
+
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: t.brand,
+          foregroundColor: t.onAccent,
+          elevation: 0,
+          minimumSize: const Size.fromHeight(50),
+          textStyle: _manrope(fontSize: 15, fontWeight: FontWeight.w700),
+          shape: buttonShape,
         ),
       ),
 
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: t.ink,
-          minimumSize: const Size.fromHeight(52),
-          side: BorderSide(color: t.line),
-          textStyle: _manrope(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.card),
-          ),
+          backgroundColor: t.card,
+          minimumSize: const Size.fromHeight(50),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          side: BorderSide(color: t.fieldLine),
+          textStyle: _manrope(fontSize: 14, fontWeight: FontWeight.w600),
+          shape: buttonShape,
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: t.ink,
-          textStyle: _manrope(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          foregroundColor: t.brand,
+          textStyle: _manrope(fontSize: 13.5, fontWeight: FontWeight.w700),
+          shape: buttonShape,
         ),
+      ),
+
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(foregroundColor: t.ink),
       ),
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: t.card,
-        hintStyle: _manrope(fontSize: 15, color: t.sub),
-        labelStyle: _manrope(fontSize: 15, color: t.sub),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        border: _inputBorder(t.line),
-        enabledBorder: _inputBorder(t.line),
-        focusedBorder: _inputBorder(t.brand, width: 1.5),
+        fillColor: t.field,
+        hintStyle: _manrope(fontSize: 15, fontWeight: FontWeight.w500, color: t.sub),
+        labelStyle: _manrope(fontSize: 14, fontWeight: FontWeight.w500, color: t.sub),
+        floatingLabelStyle:
+            _manrope(fontSize: 14, fontWeight: FontWeight.w600, color: t.brand),
+        prefixStyle: _manrope(fontSize: 15, fontWeight: FontWeight.w600, color: t.ink),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: _inputBorder(t.fieldLine),
+        enabledBorder: _inputBorder(t.fieldLine),
+        disabledBorder: _inputBorder(t.line),
+        focusedBorder: _inputBorder(t.brand, width: 1.6),
         errorBorder: _inputBorder(t.red),
-        focusedErrorBorder: _inputBorder(t.red, width: 1.5),
+        focusedErrorBorder: _inputBorder(t.red, width: 1.6),
+      ),
+
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: t.brand,
+        selectionHandleColor: t.brand,
+        selectionColor: t.brand.withValues(alpha: 0.25),
       ),
 
       chipTheme: ChipThemeData(
-        backgroundColor: t.chip,
+        backgroundColor: t.field,
         selectedColor: t.brand,
-        side: BorderSide(color: t.line),
+        side: BorderSide(color: t.fieldLine),
         labelStyle: _manrope(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
           color: t.ink,
         ),
         shape: const StadiumBorder(),
@@ -204,15 +203,11 @@ class AppTheme {
 
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: t.navBg,
-        selectedItemColor: t.ink,
+        selectedItemColor: t.brand,
         unselectedItemColor: t.sub,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
         showUnselectedLabels: true,
-        selectedLabelStyle:
-            _manrope(fontSize: 10, fontWeight: FontWeight.w700),
-        unselectedLabelStyle:
-            _manrope(fontSize: 10, fontWeight: FontWeight.w700),
       ),
 
       navigationBarTheme: NavigationBarThemeData(
@@ -224,24 +219,24 @@ class AppTheme {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => _manrope(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            color: states.contains(WidgetState.selected) ? t.ink : t.sub,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: states.contains(WidgetState.selected) ? t.brand : t.sub,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            size: 21,
-            color: states.contains(WidgetState.selected) ? t.ink : t.sub,
+            size: 24,
+            color: states.contains(WidgetState.selected) ? t.brand : t.sub,
           ),
         ),
       ),
 
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: t.bg,
+        backgroundColor: t.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        dragHandleColor: t.line,
+        dragHandleColor: t.fieldLine,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadii.xl),
@@ -250,20 +245,56 @@ class AppTheme {
       ),
 
       dialogTheme: DialogThemeData(
-        backgroundColor: t.bg,
+        backgroundColor: t.card,
         surfaceTintColor: Colors.transparent,
+        titleTextStyle:
+            _manrope(fontSize: 18, fontWeight: FontWeight.w700, color: t.ink),
+        contentTextStyle: _manrope(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          height: 1.5,
+          color: t.sub,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.xl),
         ),
       ),
 
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: t.card,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: t.brand,
+        headerForegroundColor: t.onAccent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.xl),
+        ),
+      ),
+
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: t.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.xl),
+        ),
+      ),
+
+      popupMenuTheme: PopupMenuThemeData(
+        color: t.card,
+        surfaceTintColor: Colors.transparent,
+        textStyle: _manrope(fontSize: 14, fontWeight: FontWeight.w600, color: t.ink),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          side: BorderSide(color: t.line),
+        ),
+      ),
+
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: t.brandDeep,
+        backgroundColor: isDark ? t.field : AppColorsLight.ink,
         contentTextStyle: _manrope(
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
-          color: AppColorsLight.onBrand,
+          color: isDark ? t.ink : Colors.white,
         ),
+        actionTextColor: t.accent,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
@@ -271,14 +302,33 @@ class AppTheme {
       ),
 
       dividerTheme: DividerThemeData(color: t.line, thickness: 1, space: 1),
-      iconTheme: IconThemeData(color: t.ink, size: 21),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: t.brand),
+      iconTheme: IconThemeData(color: t.ink, size: 22),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: t.brand,
+        linearTrackColor: t.field,
+        circularTrackColor: Colors.transparent,
+      ),
 
       listTileTheme: ListTileThemeData(
-        iconColor: t.sub,
+        iconColor: t.brand,
         textColor: t.ink,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? t.brand : Colors.transparent,
+        ),
+        checkColor: WidgetStateProperty.all(t.onAccent),
+        side: BorderSide(color: t.fieldLine, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      ),
+
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? t.brand : t.fieldLine,
         ),
       ),
 
@@ -287,55 +337,66 @@ class AppTheme {
           (s) => s.contains(WidgetState.selected) ? t.onAccent : t.sub,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? t.brand : t.chip,
+          (s) => s.contains(WidgetState.selected) ? t.brand : t.field,
         ),
-        trackOutlineColor: WidgetStateProperty.all(t.line),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? t.brand : t.fieldLine,
+        ),
+      ),
+
+      tabBarTheme: TabBarThemeData(
+        labelColor: t.brand,
+        unselectedLabelColor: t.sub,
+        indicatorColor: t.brand,
+        dividerColor: t.line,
+        labelStyle: _manrope(fontSize: 14, fontWeight: FontWeight.w700),
+        unselectedLabelStyle: _manrope(fontSize: 14, fontWeight: FontWeight.w600),
       ),
     );
   }
 
   static OutlineInputBorder _inputBorder(Color color, {double width = 1}) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadii.card),
+      borderRadius: BorderRadius.circular(AppRadii.md),
       borderSide: BorderSide(color: color, width: width),
     );
   }
 
-  /// Sora for display/headline/title, Manrope for body and labels.
   static TextTheme _textTheme(AppTokens t) {
-    TextStyle sora(double size, FontWeight weight, {Color? color}) =>
-        _sora(
+    TextStyle h(double size, FontWeight weight, {Color? color}) => _manrope(
           fontSize: size,
           fontWeight: weight,
-          letterSpacing: -0.02 * size,
-          height: 1.2,
+          letterSpacing: -0.01 * size,
+          height: 1.25,
           color: color ?? t.ink,
         );
 
-    TextStyle manrope(double size, FontWeight weight, {Color? color}) =>
-        _manrope(
+    TextStyle b(double size, FontWeight weight, {Color? color}) => _manrope(
           fontSize: size,
           fontWeight: weight,
-          height: 1.5,
+          height: 1.45,
           color: color ?? t.ink,
         );
 
     return TextTheme(
-      displayLarge: sora(30, FontWeight.w800),
-      displayMedium: sora(26, FontWeight.w800),
-      displaySmall: sora(24, FontWeight.w800),
-      headlineLarge: sora(22, FontWeight.w800),
-      headlineMedium: sora(20, FontWeight.w800),
-      headlineSmall: sora(18, FontWeight.w800),
-      titleLarge: sora(17, FontWeight.w800),
-      titleMedium: sora(15, FontWeight.w700),
-      titleSmall: sora(13, FontWeight.w800),
-      bodyLarge: manrope(15, FontWeight.w500),
-      bodyMedium: manrope(13.5, FontWeight.w600),
-      bodySmall: manrope(12.5, FontWeight.w600, color: t.sub),
-      labelLarge: manrope(13.5, FontWeight.w700),
-      labelMedium: manrope(12, FontWeight.w700, color: t.sub),
-      labelSmall: manrope(11, FontWeight.w800, color: t.sub),
+      displayLarge: h(32, FontWeight.w800),
+      displayMedium: h(28, FontWeight.w800),
+      displaySmall: h(26, FontWeight.w800),
+      // Screen titles ("Find Doctors", "Health Store", "My Health").
+      headlineLarge: h(22, FontWeight.w800),
+      headlineMedium: h(20, FontWeight.w800),
+      // Section titles ("Upcoming appointment", "Family members").
+      headlineSmall: h(18, FontWeight.w700),
+      titleLarge: h(17, FontWeight.w700),
+      // Card titles ("Dr. Ananya Sharma").
+      titleMedium: h(16, FontWeight.w700),
+      titleSmall: h(14, FontWeight.w700),
+      bodyLarge: b(15, FontWeight.w500),
+      bodyMedium: b(14, FontWeight.w500),
+      bodySmall: b(12.5, FontWeight.w500, color: t.sub),
+      labelLarge: b(14, FontWeight.w600),
+      labelMedium: b(12.5, FontWeight.w600, color: t.sub),
+      labelSmall: b(11, FontWeight.w600, color: t.sub),
     );
   }
 }

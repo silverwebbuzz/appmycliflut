@@ -35,6 +35,7 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
   int _page = 1;
   bool _hasMore = false;
   bool _loadingMore = false;
+  int _request = 0;
   ApiFailure<Object?>? _failure;
   bool _loading = true;
 
@@ -74,6 +75,7 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
   }
 
   Future<void> _load() async {
+    final request = ++_request;
     setState(() {
       _loading = true;
       _failure = null;
@@ -83,7 +85,8 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
           tag: _tag?.slug,
           q: _search.text,
         );
-    if (!mounted) return;
+    // Ignore a late answer for a filter that has since been changed.
+    if (!mounted || request != _request) return;
     setState(() {
       _loading = false;
       switch (r) {
@@ -99,6 +102,7 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
 
   Future<void> _loadMore() async {
     if (_loadingMore) return;
+    final request = _request;
     setState(() => _loadingMore = true);
     final r = await ref.read(healthTipsRepositoryProvider).list(
           type: _type,
@@ -107,6 +111,10 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
           page: _page + 1,
         );
     if (!mounted) return;
+    if (request != _request) {
+      setState(() => _loadingMore = false);
+      return;
+    }
     setState(() {
       _loadingMore = false;
       if (r case ApiSuccess(:final value)) {
@@ -135,14 +143,16 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
     final text = Theme.of(context).textTheme;
 
     return AppSubPage(
-      title: 'Health tips',
+      title: 'Wellness Hub',
+      subtitle: 'Health tips',
       fallbackRoute: '/home',
       onRefresh: _load,
       actions: [
-        IconButton(
+        AppCircleButton(
+          glyph: AppGlyph.bookmark,
           tooltip: 'Saved tips',
-          icon: AppIcon(AppGlyph.heart, color: t.ink, size: 20),
-          onPressed: () => context.push('/health-tips/saved'),
+          color: t.brand,
+          onTap: () => context.push('/health-tips/saved'),
         ),
       ],
       children: [
@@ -152,27 +162,20 @@ class _HealthTipsScreenState extends ConsumerState<HealthTipsScreen> {
           style: text.bodySmall,
         ),
         const SizedBox(height: 14),
-        TextField(
+        AppSearchBar(
           controller: _search,
-          textInputAction: TextInputAction.search,
+          hint: 'Search recipes, exercises, tips',
           onSubmitted: (_) => _load(),
-          decoration: InputDecoration(
-            hintText: 'Search recipes, exercises, tips',
-            prefixIcon: Padding(
-              padding: const EdgeInsets.all(12),
-              child: AppIcon(AppGlyph.search, color: t.sub, size: 18),
-            ),
-            suffixIcon: _search.text.isEmpty
-                ? null
-                : IconButton(
-                    icon: AppIcon(AppGlyph.close, color: t.sub, size: 16),
-                    onPressed: () {
-                      _search.clear();
-                      _load();
-                    },
-                  ),
-          ),
           onChanged: (_) => setState(() {}),
+          trailing: _search.text.isEmpty
+              ? null
+              : IconButton(
+                  icon: AppIcon(AppGlyph.close, color: t.sub, size: 16),
+                  onPressed: () {
+                    _search.clear();
+                    _load();
+                  },
+                ),
         ),
         const SizedBox(height: 12),
         AppSegmented<_TypeFilter>(

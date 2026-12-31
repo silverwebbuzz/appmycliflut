@@ -147,7 +147,7 @@ String rulesText(PointsRules r) {
       'Referral and loyalty points cover up to ${r.redeemCapPct}% of an order.',
     if (r.loyaltyPct != null && r.returnWindowDays != null)
       'An order that uses no points earns ${r.loyaltyPct}% of its value as '
-          'points, ${r.returnWindowDays} days after delivery.',
+          'points, ${r.returnWindowDays} ${r.returnWindowDays == 1 ? 'day' : 'days'} after delivery.',
   ];
   return parts.join(' ');
 }

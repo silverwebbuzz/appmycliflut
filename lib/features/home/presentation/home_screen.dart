@@ -6,21 +6,30 @@ import '../../../core/config/api_config.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/app_ui.dart';
 import '../../appointments/data/appointments_repository.dart';
 import '../../appointments/domain/appointment.dart';
+import '../../doctors/data/doctors_providers.dart';
+import '../../doctors/domain/doctor.dart';
+import '../../doctors/presentation/widgets/doctor_card.dart';
 import '../../health_tips/data/health_tips_repository.dart';
 import '../../health_tips/domain/health_tip.dart';
 import '../../health_tips/presentation/health_tip_card.dart';
+import '../../more/presentation/logout_action.dart';
+import '../../profile/data/profile_providers.dart';
+import '../../profile/domain/patient_profile.dart';
 import '../../shop/data/store_repository.dart';
 import '../../shop/domain/store_models.dart';
 import '../../shop/presentation/shop_widgets.dart';
+import 'dashboard_widgets.dart';
 
-/// Home tab, rebuilt against the design prototype.
+/// Home tab, after the Stitch dashboard: greeting header, search, four
+/// quick tiles, the upcoming-appointment hero, popular specialties, featured
+/// doctors, health tips and the store.
 ///
-/// Layout follows the prototype's home: a greeting header, the dark
-/// "next appointment" hero, a 2x2 quick-action grid, then featured doctors.
-/// The hero renders `home.php`'s `next_appointment`; with none (or signed
-/// out) it prompts the user to book instead of inventing a visit.
+/// Everything shown is real: `home.php` for the next visit, the doctor
+/// search for featured doctors, `health_tips.php` and `store.php` for the
+/// rest. A section with no data is hidden rather than filled in.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -33,6 +42,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   String? _error;
   StoreHome? _store;
   HomeSummary? _summary;
+  PatientProfile? _profile;
+  List<Doctor> _doctors = const [];
 
   /// Latest Health Tips for the strip; empty (strip hidden) on any failure.
   List<HealthTipCard> _tips = const [];
@@ -51,15 +62,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final homeFuture = ref.read(appointmentsRepositoryProvider).home();
     final tipsFuture = ref.read(healthTipsRepositoryProvider).list();
+    final profileFuture = ref.read(profileRepositoryProvider).get();
+    final doctorsFuture = ref
+        .read(doctorsRepositoryProvider)
+        .search(city: ref.read(selectedCityProvider), perPage: 3);
     final result = await ref.read(storeRepositoryProvider).home();
     final home = await homeFuture;
     final tips = await tipsFuture;
+    final profile = await profileFuture;
+    final doctors = await doctorsFuture;
 
     if (!mounted) return;
     // Signed out (or test mode) is normal here: the hero just prompts.
     _summary = home is ApiSuccess<HomeSummary> ? home.value : null;
     _tips = tips is ApiSuccess<HealthTipPage>
         ? tips.value.items.take(8).toList()
+        : const [];
+    if (profile case ApiSuccess(:final value)) _profile = value.profile;
+    _doctors = doctors is ApiSuccess<DoctorSearchResult>
+        ? doctors.value.items.take(3).toList()
         : const [];
     switch (result) {
       case ApiSuccess(:final value):
@@ -75,6 +96,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  /// The city was changed on the Doctors tab: refresh only the doctors here.
+  Future<void> _reloadDoctors(String city) async {
+    final r = await ref
+        .read(doctorsRepositoryProvider)
+        .search(city: city, perPage: 3);
+    if (!mounted || city != ref.read(selectedCityProvider)) return;
+    if (r case ApiSuccess(:final value)) {
+      setState(() => _doctors = value.items.take(3).toList());
+    }
+  }
+
+  /// The profile checklist behind "Patient Progress" and "See details".
+  Future<void> _openProgress() async {
+    final profile = _profile;
+    if (profile != null) {
+      final edit = await showProgressDetails(
+        context,
+        ProfileProgress.of(profile),
+      );
+      if (!edit || !mounted) return;
+    }
+    await context.push(profile == null ? '/more' : '/profile/edit');
+    if (!mounted) return;
+    // Show what was just added without reloading the whole page.
+    final r = await ref.read(profileRepositoryProvider).get();
+    if (!mounted) return;
+    if (r case ApiSuccess(:final value)) {
+      setState(() => _profile = value.profile);
+    }
+  }
+
   static String get _greeting {
     final hour = DateTime.now().hour;
     if (hour < 12) return 'Good morning';
@@ -84,349 +136,302 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(selectedCityProvider, (_, city) => _reloadDoctors(city));
+    // A new booking changes "Upcoming appointment".
+    ref.listen(bookingsChangedProvider, (_, _) => _load());
     final t = AppTokens.of(context);
-    final text = Theme.of(context).textTheme;
+    final next = _summary?.nextAppointment;
+    final firstName =
+        _summary?.firstName ??
+        (_profile?.name.trim().isNotEmpty == true
+            ? _profile!.name.trim().split(' ').first
+            : null);
 
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          MediaQuery.paddingOf(context).top + 16,
-          20,
-          110 + MediaQuery.paddingOf(context).bottom,
-        ),
+    return DecoratedBox(
+      decoration: dashboardBackground(t),
+      child: Column(
         children: [
-          _Header(greeting: _greeting, firstName: _summary?.firstName),
-          const SizedBox(height: 18),
+          DashboardHeader(
+            greeting: _greeting,
+            firstName: firstName,
+            profile: _profile,
+            hasUpdates: next != null || (_summary?.pendingRequests ?? 0) > 0,
+            onLogout: () => confirmAndLogout(context, ref),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 28),
+                children: [
+                  DashboardSearch(onTap: () => context.go('/doctors')),
+                  const SizedBox(height: 8),
 
-          if (kSkipWhatsAppOtp) ...[
-            const _TestModeBanner(),
-            const SizedBox(height: 14),
-          ],
+                  if (kSkipWhatsAppOtp) ...[
+                    const AppNote(
+                      'Test mode: phone-only login, so there is no server '
+                      'session. The shop and doctor search work; visits, records, '
+                      'profile, orders and checkout need a real WhatsApp OTP sign-in.',
+                    ),
+                    const SizedBox(height: 14),
+                  ],
 
-          // The visit card only when there is a real visit; otherwise the
-          // slot goes to admin promo banners (/admin/store/banners). With
-          // neither, nothing is shown.
-          if (_summary?.nextAppointment != null) ...[
-            _NextAppointmentCard(summary: _summary),
-            const SizedBox(height: 14),
-          ] else if (_store?.banners.isNotEmpty ?? false) ...[
-            PromoBannerCarousel(banners: _store!.banners),
-            const SizedBox(height: 14),
-          ],
-          if (_summary?.nextAppointment == null &&
-              (_summary?.pendingRequests ?? 0) > 0) ...[
-            _PendingRequestsRow(count: _summary!.pendingRequests),
-            const SizedBox(height: 10),
-          ],
+                  DashboardShortcuts(
+                    onProgress: _openProgress,
+                    onRelate: () => context.push('/more'),
+                  ),
+                  const SizedBox(height: 8),
+                  const DashboardSlides(),
 
-          // 2x2 quick actions, as in the prototype.
-          Row(
-            children: [
-              Expanded(
-                child: _QuickAction(
-                  glyph: AppGlyph.person,
-                  label: 'Find a doctor',
-                  tint: _QuickTint.brand,
-                  onTap: () => context.go('/doctors'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                // Labs is not offered yet (kLabsEnabled). My orders takes
-                // its slot: My visits is already on the hero card above.
-                child: kLabsEnabled
-                    ? _QuickAction(
-                        glyph: AppGlyph.flask,
-                        label: 'Book lab test',
-                        tint: _QuickTint.amber,
-                        onTap: () => context.go('/labs'),
-                      )
-                    : _QuickAction(
-                        glyph: AppGlyph.truck,
-                        label: 'My orders',
-                        tint: _QuickTint.amber,
-                        onTap: () => context.push('/shop/orders'),
+                  DashboardHeading(
+                    top: 2,
+                    'Upcoming appointment',
+                    actionLabel: 'View all',
+                    onAction: () => context.go('/appointments'),
+                  ),
+                  if (next != null)
+                    _UpcomingHero(appointment: next)
+                  else if (_loading)
+                    const AppLoadingView(count: 1)
+                  else ...[
+                    if ((_summary?.pendingRequests ?? 0) > 0) ...[
+                      DashboardPendingRow(count: _summary!.pendingRequests),
+                      const SizedBox(height: 6),
+                    ],
+                    const DashboardNoAppointment(),
+                  ],
+
+                  // Admin promo banners (/admin/store/banners), when any.
+                  if (_store?.banners.isNotEmpty ?? false) ...[
+                    const SizedBox(height: 16),
+                    PromoBannerCarousel(banners: _store!.banners),
+                  ],
+
+                  if (_profile != null) ...[
+                    DashboardHeading(
+                      'Your Progress',
+                      actionLabel: 'See details',
+                      onAction: _openProgress,
+                    ),
+                    DashboardProgressCard(
+                      progress: ProfileProgress.of(_profile!),
+                      onTap: _openProgress,
+                    ),
+                  ],
+
+                  DashboardHeading(
+                    'Popular specialties',
+                    actionLabel: 'See all',
+                    onAction: () => context.go('/doctors'),
+                  ),
+                  const DashboardSpecialties(),
+
+                  if (_doctors.isNotEmpty) ...[
+                    AppSectionLabel(
+                      'Featured doctors near you',
+                      actionLabel: 'Explore',
+                      onAction: () => context.go('/doctors'),
+                    ),
+                    for (final d in _doctors) _FeaturedDoctorCard(doctor: d),
+                  ],
+
+                  // Health Tips strip — only once there are published posts.
+                  if (_tips.isNotEmpty) ...[
+                    AppSectionLabel(
+                      'Health tips',
+                      actionLabel: 'See all',
+                      onAction: () => context.push('/health-tips'),
+                    ),
+                    SizedBox(
+                      height: 240,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
+                        itemCount: _tips.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
+                        itemBuilder: (_, i) => HealthTipMiniTile(tip: _tips[i]),
                       ),
+                    ),
+                  ],
+
+                  AppSectionLabel(
+                    'Featured products',
+                    actionLabel: 'Shop all',
+                    onAction: () => context.go('/shop'),
+                  ),
+                  if (_loading)
+                    const AppLoadingView(count: 1)
+                  else if (_error != null)
+                    _InlineError(message: _error!, onRetry: _load)
+                  else if (_store == null ||
+                      _store!.featured.isEmpty && _store!.newArrivals.isEmpty)
+                    Text(
+                      'New products are on their way.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    )
+                  else ...[
+                    if (_store!.featured.isNotEmpty)
+                      ProductGrid(products: _store!.featured.take(4).toList()),
+                    if (_store!.newArrivals.isNotEmpty) ...[
+                      const AppSectionLabel('New arrivals'),
+                      ProductStrip(products: _store!.newArrivals),
+                    ],
+                  ],
+                  const SizedBox(height: 14),
+                  _StorePromoCard(onTap: () => context.go('/shop')),
+                ],
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 10),
+        ],
+      ),
+    );
+  }
+}
+
+/// The dark gradient hero: the real next visit from `home.php`.
+class _UpcomingHero extends StatelessWidget {
+  const _UpcomingHero({required this.appointment});
+
+  final Appointment appointment;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final a = appointment;
+    final onBrand = t.onBrand;
+
+    return Container(
+      decoration: t.heroDecoration(),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Row(
             children: [
-              Expanded(
-                child: _QuickAction(
-                  glyph: AppGlyph.prescription,
-                  label: 'My records',
-                  tint: _QuickTint.brand,
-                  onTap: () => context.go('/records'),
+              Container(
+                width: 50,
+                height: 50,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: t.accent, width: 2),
+                ),
+                child: Text(
+                  a.initials,
+                  style: TextStyle(
+                    fontFamily: kFontHeading,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: onBrand,
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
-                child: _QuickAction(
-                  glyph: AppGlyph.cart,
-                  label: 'Wellness shop',
-                  tint: _QuickTint.amber,
-                  onTap: () => context.go('/shop'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      a.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: kFontHeading,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: onBrand,
+                      ),
+                    ),
+                    if (a.subtitle != null)
+                      Text(
+                        a.subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: kFontBody,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: t.accent,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // Health Tips strip — only once there are published posts.
-          if (_tips.isNotEmpty) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text('Health tips', style: text.headlineSmall),
-                ),
-                GestureDetector(
-                  onTap: () => context.push('/health-tips'),
-                  behavior: HitTestBehavior.opaque,
+              if (a.whenDate != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                  ),
                   child: Text(
-                    'See all',
-                    style: TextStyle(
+                    a.tokenNumber != null
+                        ? 'Token ${a.tokenNumber}'
+                        : a.statusLabel,
+                    style: const TextStyle(
                       fontFamily: kFontBody,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: t.brand,
+                      color: AppColorsLight.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+            child: Row(
+              children: [
+                AppIcon(AppGlyph.clock, color: onBrand, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    a.whenLabel.isEmpty ? 'Time to be confirmed' : a.whenLabel,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.mono(size: 13, color: onBrand),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Material(
+                  color: t.accent,
+                  borderRadius: BorderRadius.circular(10),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => a.isLead
+                        ? context.go('/appointments')
+                        : context.push('/queue?appointment_id=${a.id}'),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 9,
+                      ),
+                      child: Text(
+                        a.isLead ? 'View' : 'Track token',
+                        style: TextStyle(
+                          fontFamily: kFontBody,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: t.onMint,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 214,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                itemCount: _tips.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (_, i) => HealthTipMiniTile(tip: _tips[i]),
-              ),
-            ),
-            const SizedBox(height: 24),
-          ],
-
-          // Product promotion leads Home; doctors live under their own tab.
-          Row(
-            children: [
-              Expanded(
-                child: Text('Featured products', style: text.headlineSmall),
-              ),
-              GestureDetector(
-                onTap: () => context.go('/shop'),
-                behavior: HitTestBehavior.opaque,
-                child: Text(
-                  'Shop all',
-                  style: TextStyle(
-                    fontFamily: kFontBody,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: t.brand,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_error != null)
-            _InlineError(message: _error!, onRetry: _load)
-          else if (_store == null || _store!.featured.isEmpty && _store!.newArrivals.isEmpty)
-            Text('New products are on their way.', style: text.bodySmall)
-          else ...[
-            if (_store!.featured.isNotEmpty)
-              ProductGrid(products: _store!.featured.take(6).toList()),
-            if (_store!.newArrivals.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Text('New arrivals', style: text.headlineSmall),
-              const SizedBox(height: 12),
-              ProductStrip(products: _store!.newArrivals),
-            ],
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.greeting, this.firstName});
-
-  final String greeting;
-  final String? firstName;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    final text = Theme.of(context).textTheme;
-
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                greeting,
-                style: TextStyle(
-                  fontFamily: kFontBody,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: t.sub,
-                ),
-              ),
-              Text(
-                firstName == null ? 'Welcome back' : 'Hi, $firstName',
-                style: text.headlineLarge,
-              ),
-            ],
-          ),
-        ),
-        GestureDetector(
-          onTap: () => context.go('/more'),
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: t.brandSoft,
-              borderRadius: BorderRadius.circular(AppRadii.md),
-            ),
-            child: AppIcon(AppGlyph.person, color: t.brand, size: 20),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// The prototype's dark hero: the real next visit from `home.php`, or a
-/// prompt to book when there is none.
-class _NextAppointmentCard extends StatelessWidget {
-  const _NextAppointmentCard({this.summary});
-
-  final HomeSummary? summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-    const onBrand = AppColorsLight.onBrand;
-    final next = summary?.nextAppointment;
-    final pending = summary?.pendingRequests ?? 0;
-
-    final eyebrow = TextStyle(
-      fontFamily: kFontBody,
-      fontSize: 10.5,
-      fontWeight: FontWeight.w800,
-      letterSpacing: 0.12 * 10.5,
-      color: onBrand.withValues(alpha: 0.7),
-    );
-    final title = TextStyle(
-      fontFamily: kFontHeading,
-      fontSize: 19,
-      height: 1.3,
-      fontWeight: FontWeight.w700,
-      color: onBrand,
-    );
-    final body = TextStyle(
-      fontFamily: kFontBody,
-      fontSize: 12.5,
-      height: 1.5,
-      fontWeight: FontWeight.w600,
-      color: onBrand.withValues(alpha: 0.75),
-    );
-
-    return Container(
-      decoration: t.heroDecoration(),
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('YOUR NEXT VISIT', style: eyebrow),
-          const SizedBox(height: 8),
-          if (next == null) ...[
-            Text('No upcoming appointments', style: title),
-            const SizedBox(height: 6),
-            Text(
-              pending > 0
-                  ? 'You have $pending request${pending == 1 ? '' : 's'} '
-                      'waiting for a clinic to confirm.'
-                  : 'Book a doctor and your token, timing and clinic details '
-                      'will show up here.',
-              style: body,
-            ),
-          ] else
-            Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppRadii.md),
-                  ),
-                  child: Text(
-                    next.initials,
-                    style: title.copyWith(fontSize: 15, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(next.title, style: title.copyWith(fontSize: 16)),
-                      Text(next.whenLabel, style: body),
-                      if (next.clinicName != null && next.clinicName != next.title)
-                        Text(next.clinicName!, style: body),
-                    ],
-                  ),
-                ),
-                if (next.tokenNumber != null)
-                  Column(
-                    children: [
-                      Text('TOKEN', style: eyebrow.copyWith(fontSize: 10)),
-                      Text(
-                        '${next.tokenNumber}',
-                        style: title.copyWith(fontSize: 22, fontWeight: FontWeight.w800),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _HeroButton(
-                  label: next == null ? 'Find a doctor' : 'Track my token',
-                  primary: true,
-                  onTap: () => next == null
-                      ? context.go('/doctors')
-                      : context.push('/queue?appointment_id=${next.id}'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _HeroButton(
-                  label: 'My visits',
-                  onTap: () => context.push('/appointments'),
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -434,78 +439,95 @@ class _NextAppointmentCard extends StatelessWidget {
   }
 }
 
-class _HeroButton extends StatelessWidget {
-  const _HeroButton({
-    required this.label,
-    required this.onTap,
-    this.primary = false,
-  });
+/// Compact doctor row for Home ("Dr. Rajesh Kulkarni · ★ 4.8 · ₹500").
+class _FeaturedDoctorCard extends StatelessWidget {
+  const _FeaturedDoctorCard({required this.doctor});
 
-  final String label;
-  final VoidCallback onTap;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        decoration: BoxDecoration(
-          color: primary ? Colors.white : Colors.white.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(AppRadii.sm + 1),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: kFontBody,
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: primary ? AppColorsLight.brandDeep : AppColorsLight.onBrand,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One-line reminder of requests a clinic has not confirmed yet.
-class _PendingRequestsRow extends StatelessWidget {
-  const _PendingRequestsRow({required this.count});
-
-  final int count;
+  final Doctor doctor;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
-    return GestureDetector(
-      onTap: () => context.push('/appointments'),
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: t.amberSoft,
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
+    final d = doctor;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: AppCard(
+        onTap: () => context.push('/doctors/${d.id}'),
+        padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            AppIcon(AppGlyph.clock, color: t.amber, size: 18),
-            const SizedBox(width: 10),
+            DoctorPhoto(doctor: d, size: 60),
+            const SizedBox(width: 14),
             Expanded(
-              child: Text(
-                '$count appointment request${count == 1 ? '' : 's'} waiting '
-                'for the clinic to confirm',
-                style: TextStyle(
-                  fontFamily: kFontBody,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: t.amber,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          d.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: kFontHeading,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: t.ink,
+                          ),
+                        ),
+                      ),
+                      if ((d.rating ?? 0) > 0) RatingPill(rating: d.rating!),
+                    ],
+                  ),
+                  if (d.specLabel != null)
+                    Text(
+                      d.specLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: kFontBody,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: t.sub,
+                      ),
+                    ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          d.fee == null || d.fee == 0
+                              ? d.feeLabel
+                              : '${d.feeLabel} consult',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: d.fee == null || d.fee == 0
+                              ? Theme.of(
+                                  context,
+                                ).textTheme.labelMedium?.copyWith(color: t.ink)
+                              : AppText.mono(size: 13, color: t.ink),
+                        ),
+                      ),
+                      if (d.nextLabel != null)
+                        Flexible(
+                          child: Text(
+                            d.nextLabel!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: kFontBody,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: t.brand,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            AppIcon(AppGlyph.chevronRight, color: t.amber, size: 16),
           ],
         ),
       ),
@@ -513,94 +535,49 @@ class _PendingRequestsRow extends StatelessWidget {
   }
 }
 
-enum _QuickTint { brand, amber }
+class _StorePromoCard extends StatelessWidget {
+  const _StorePromoCard({required this.onTap});
 
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({
-    required this.glyph,
-    required this.label,
-    required this.tint,
-    required this.onTap,
-  });
-
-  final AppGlyph glyph;
-  final String label;
-  final _QuickTint tint;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
-    final (bg, fg) = switch (tint) {
-      _QuickTint.brand => (t.brandSoft, t.brand),
-      _QuickTint.amber => (t.amberSoft, t.amber),
-    };
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        child: Ink(
-          decoration: t.cardDecoration,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(AppRadii.sm),
-                ),
-                child: AppIcon(glyph, color: fg, size: 17),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
+    return AppCard(
+      onTap: onTap,
+      color: t.brandSoft,
+      borderColor: t.brand.withValues(alpha: 0.25),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'eClinicPro Health Store',
                   style: TextStyle(
-                    fontFamily: kFontBody,
-                    fontSize: 13.5,
+                    fontFamily: kFontHeading,
+                    fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: t.ink,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  'Wellness essentials and health devices, delivered home.',
+                  style: TextStyle(
+                    fontFamily: kFontBody,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: t.sub,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Test-mode notice, shown while [kSkipWhatsAppOtp] bypasses real OTP.
-class _TestModeBanner extends StatelessWidget {
-  const _TestModeBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: t.amberSoft,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Text(
-        'Test mode: phone-only login, so there is no server session. The '
-        'shop and doctor search work; visits, records, profile, orders and '
-        'checkout need a real WhatsApp OTP sign-in.',
-        style: TextStyle(
-          fontFamily: kFontBody,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: t.amber,
-        ),
+          const SizedBox(width: 12),
+          AppIcon(AppGlyph.pharmacy, color: t.brand, size: 32),
+        ],
       ),
     );
   }
@@ -614,40 +591,20 @@ class _InlineError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppTokens.of(context);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: t.redSoft,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
+      child: Row(
         children: [
-          Text(
-            message,
-            style: TextStyle(
-              fontFamily: kFontBody,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: t.red,
-            ),
+          const AppIconTile(
+            AppGlyph.error,
+            tone: AppTone.err,
+            size: 40,
+            circle: true,
           ),
-          const SizedBox(height: 8),
-          GestureDetector(
-            onTap: onRetry,
-            behavior: HitTestBehavior.opaque,
-            child: Text(
-              'Retry',
-              style: TextStyle(
-                fontFamily: kFontBody,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: t.red,
-              ),
-            ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(message, style: Theme.of(context).textTheme.bodySmall),
           ),
+          AppSoftButton(label: 'Retry', compact: true, onTap: onRetry),
         ],
       ),
     );

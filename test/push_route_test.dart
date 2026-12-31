@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('notification types open the right screen', () {
-    expect(PushService.routeFor({'type': 'appointment_reminder', 'appointment_id': '5'}), '/appointments');
-    expect(PushService.routeFor({'type': 'request_confirmed', 'request_id': '9'}), '/appointments');
+    expect(PushService.routeFor({'type': 'appointment_reminder', 'appointment_id': '5'}), '/appointments?tab=upcoming');
+    expect(PushService.routeFor({'type': 'request_confirmed', 'request_id': '9'}), '/appointments?tab=upcoming');
     expect(PushService.routeFor({'type': 'order_shipped', 'order_no': 'ECS-1234'}), '/shop/orders/ECS-1234');
     expect(PushService.routeFor({'type': 'order_paid', 'order_no': '../../evil'}), '/shop/orders');
     // Never a URL from the data, whatever it holds.
@@ -13,6 +13,58 @@ void main() {
     expect(PushService.routeFor({'type': 'test'}), '/home');
     expect(PushService.routeFor({'type': 'something_new', 'url': 'https://x'}), '/home');
     expect(PushService.routeFor({}), '/home');
+  });
+
+  test('bookings open on the tab where the booking now is', () {
+    String tab(String type) => PushService.routeFor({'type': type});
+    for (final t in [
+      'appointment_booked', 'appointment_moved', 'appointment_reminder',
+      'request_confirmed', 'request_rescheduled', 'request_reminder',
+    ]) {
+      expect(tab(t), '/appointments?tab=upcoming', reason: t);
+    }
+    for (final t in ['request_submitted', 'request_reschedule_sent']) {
+      expect(tab(t), '/appointments?tab=requests', reason: t);
+    }
+    for (final t in [
+      'appointment_cancelled', 'request_declined', 'request_expired',
+      'request_withdrawn', 'request_cancelled',
+    ]) {
+      expect(tab(t), '/appointments?tab=past', reason: t);
+    }
+    // A booking type this version doesn't know still opens Bookings.
+    expect(tab('request_something_new'), '/appointments?tab=upcoming');
+  });
+
+  test('shared prescriptions and reports open that record', () {
+    expect(PushService.routeFor({'type': 'record_prescription', 'record_id': '42'}), '/records/rx/42');
+    expect(PushService.routeFor({'type': 'record_lab', 'record_id': '7'}), '/records/lab/7');
+    // Only a plain number is used; anything else opens the Health tab.
+    expect(PushService.routeFor({'type': 'record_lab', 'record_id': '7/../../x'}), '/records');
+    expect(PushService.routeFor({'type': 'record_prescription', 'record_id': '0'}), '/records');
+    expect(PushService.routeFor({'type': 'record_prescription'}), '/records');
+  });
+
+  test('settings: every switch read from the server, missing ones on', () {
+    final p = PushPrefs.fromJson({
+      'registered': true,
+      'appointments': true,
+      'cancellations': false,
+      'reminders': false,
+      'orders': true,
+      // reschedules and records missing (older server)
+    });
+    expect(p.registered, isTrue);
+    expect(p[PushCategory.cancellations], isFalse);
+    expect(p[PushCategory.reminders], isFalse);
+    expect(p[PushCategory.reschedules], isTrue);
+    expect(p[PushCategory.records], isTrue);
+    final q = p.copyWith(PushCategory.records, false);
+    expect(q[PushCategory.records], isFalse);
+    expect(p[PushCategory.records], isTrue, reason: 'copy, not changed in place');
+    expect(PushCategory.values.map((c) => c.key), [
+      'appointments', 'cancellations', 'reschedules', 'reminders', 'records', 'orders',
+    ], reason: 'must match ECP_PUSH_CATEGORIES on the server');
   });
 
   group('channel mapping (§4.7)', () {
@@ -36,9 +88,15 @@ void main() {
       }
     });
 
+    test('record_* goes to records', () {
+      expect(PushService.channelIdFor('record_prescription'), 'records');
+      expect(PushService.channelIdFor('record_lab'), 'records');
+    });
+
     test('channel ids are exactly the server ids', () {
       expect(PushService.channelAppointments, 'appointments');
       expect(PushService.channelOrders, 'orders');
+      expect(PushService.channelRecords, 'records');
     });
   });
 

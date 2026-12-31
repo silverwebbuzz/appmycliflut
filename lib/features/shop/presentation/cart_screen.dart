@@ -79,19 +79,38 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final state = ref.watch(cartControllerProvider);
     final cart = state.cart;
 
+    final t = AppTokens.of(context);
     return AppSubPage(
       title: 'Cart',
       fallbackRoute: '/shop',
       onRefresh: () => ref.read(cartControllerProvider.notifier).refresh(),
+      actions: [
+        if (!cart.isEmpty)
+          Center(
+            child: Text(
+              '${cart.count} item${cart.count == 1 ? '' : 's'}',
+              style: TextStyle(
+                fontFamily: kFontBody,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: t.brand,
+              ),
+            ),
+          ),
+      ],
       bottomBar: cart.isEmpty
           ? null
-          : AppPrimaryButton(
-              label: cart.signedIn
-                  ? (cart.canCheckout
-                      ? 'Checkout · ${formatPaise(cart.summary.grandTotalPaise)}'
-                      : 'Fix the items above to continue')
-                  : 'Sign in to check out',
-              onPressed: cart.signedIn && !cart.canCheckout ? null : () => _checkout(cart),
+          : AppTotalBar(
+              label: 'Payable',
+              amount: formatPaise(cart.summary.grandTotalPaise),
+              action: AppPrimaryButton(
+                label: cart.signedIn
+                    ? (cart.canCheckout ? 'Checkout' : 'Fix items to continue')
+                    : 'Sign in to check out',
+                onPressed: cart.signedIn && !cart.canCheckout
+                    ? null
+                    : () => _checkout(cart),
+              ),
             ),
       children: !state.loaded
           ? const [AppLoadingView()]
@@ -131,18 +150,36 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         const SizedBox(height: 4),
       ],
       for (final g in cart.groups) ...[
-        AppSectionLabel(
-          'Sold by ${g.sellerName}',
-          trailing: multiSeller
-              ? Text('Ships separately', style: Theme.of(context).textTheme.bodySmall)
-              : null,
-        ),
-        for (final l in g.lines)
-          _CartLineCard(
-            line: l,
-            enabled: !busy,
-            onQty: (q) => _setQty(l, q),
+        AppCard(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      multiSeller ? 'Sold by ${g.sellerName}' : 'Order items',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                  Text(
+                    multiSeller ? 'Ships separately' : 'Sold by ${g.sellerName}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+              for (final (i, l) in g.lines.indexed) ...[
+                if (i > 0) Divider(height: 1, color: t.line),
+                _CartLineCard(
+                  line: l,
+                  enabled: !busy,
+                  onQty: (q) => _setQty(l, q),
+                ),
+              ],
+            ],
           ),
+        ),
       ],
 
       const AppSectionLabel('Coupon'),
@@ -205,12 +242,31 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         AppNote(_couponError ?? cart.couponError!, tone: AppTone.err),
       ],
 
-      const AppSectionLabel('Bill details'),
-      Container(
-        decoration: t.cardDecoration,
-        padding: const EdgeInsets.all(14),
+      const SizedBox(height: 16),
+      AppCard(
         child: Column(
           children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Bill summary',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+                if (s.shippingPaise == 0)
+                  Text(
+                    'Free Delivery',
+                    style: TextStyle(
+                      fontFamily: kFontBody,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: t.brand,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
             AppKeyValue('Items (${s.itemCount})', formatPaise(s.subtotalPaise)),
             if (s.savingsPaise > 0)
               AppKeyValue('You save', '− ${formatPaise(s.savingsPaise)}',
@@ -227,7 +283,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               s.shippingPaise == 0 ? 'Free' : formatPaise(s.shippingPaise),
             ),
             Divider(color: t.line, height: 16),
-            AppKeyValue('To pay', formatPaise(s.grandTotalPaise), strong: true),
+            AppKeyValue('Grand total', formatPaise(s.grandTotalPaise), strong: true),
             if (s.taxIncludedPaise > 0)
               Align(
                 alignment: Alignment.centerRight,
@@ -262,16 +318,21 @@ class _CartLineCard extends StatelessWidget {
         ? (l.maxQty < l.availableQty ? l.maxQty : l.availableQty)
         : l.qty;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: t.cardDecoration,
-      padding: const EdgeInsets.all(12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           GestureDetector(
             onTap: () => context.push('/shop/p/${l.slug}'),
-            child: AppNetImage(l.image, width: 62, height: 62, fit: BoxFit.contain),
+            child: Container(
+              decoration: BoxDecoration(
+                color: t.field,
+                borderRadius: BorderRadius.circular(AppRadii.md),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: AppNetImage(l.image, width: 60, height: 60, fit: BoxFit.cover),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -282,7 +343,7 @@ class _CartLineCard extends StatelessWidget {
                   l.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: text.labelLarge?.copyWith(fontSize: 12.5),
+                  style: text.titleSmall,
                 ),
                 if (l.variantTitle != null)
                   Text(l.variantTitle!, style: text.bodySmall),
@@ -313,11 +374,11 @@ class _CartLineCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         formatPaise(l.lineTotalPaise),
-                        style: TextStyle(
-                          fontFamily: kFontBody,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: l.problem == null ? t.ink : t.sub,
+                        style: AppText.mono(
+                          size: 13.5,
+                          weight: FontWeight.w600,
+                          color: l.problem == null ? t.brand : t.sub,
+                        ).copyWith(
                           decoration:
                               l.problem == null ? null : TextDecoration.lineThrough,
                         ),

@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -9,6 +11,16 @@ android {
     namespace = "com.eclinicpro.eclinicpro_patient"
     compileSdk = 37   // flutter_local_notifications 23 needs 37; targetSdk (behaviour) is unchanged
     ndkVersion = flutter.ndkVersion
+
+    // Real-phone debug builds (config/phone.json) use their own network rules,
+    // which allow only this PC's Wi-Fi address. Every other debug build keeps
+    // the emulator rules in src/debug/res. Release builds use neither.
+    val dartDefines = (project.findProperty("dart-defines") as String?).orEmpty()
+        .split(",").filter { it.isNotEmpty() }
+        .map { String(Base64.getDecoder().decode(it)) }
+    if ("LOCAL_TARGET=phone" in dartDefines) {
+        sourceSets.getByName("debug").res.setSrcDirs(listOf("src/debugPhone/res"))
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/format/format.dart';
 import '../../../core/network/api_result.dart';
@@ -65,6 +66,10 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(
             content: const Text('Added to cart'),
+            // A SnackBar with an action stays until dismissed by default;
+            // this one should fade like the others.
+            persist: false,
+            duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: 'View cart',
               onPressed: () => context.push('/shop/cart'),
@@ -73,6 +78,14 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       case ApiFailure():
         showAppSnack(context, friendlyMessage(r));
     }
+  }
+
+  /// Partner product: open the site's tracked redirect in the browser.
+  Future<void> _openAffiliate(Affiliate a) async {
+    final uri = Uri.tryParse(a.url);
+    final ok = uri != null &&
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && mounted) showAppSnack(context, 'Could not open the partner website.');
   }
 
   Future<void> _toggleWish(ProductDetail p) async {
@@ -105,18 +118,26 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       title: 'Product',
       fallbackRoute: '/shop',
       actions: [
-        if (p != null)
-          IconButton(
-            onPressed: _wishBusy ? null : () => _toggleWish(p),
-            icon: AppIcon(
-              _wishlisted == true ? AppGlyph.heartFilled : AppGlyph.heart,
-              color: t.ink,
-              size: 21,
-            ),
+        if (p != null) ...[
+          AppCircleButton(
+            glyph: _wishlisted == true ? AppGlyph.heartFilled : AppGlyph.heart,
+            tooltip: _wishlisted == true ? 'Remove from wishlist' : 'Add to wishlist',
+            color: _wishlisted == true ? t.red : t.ink,
+            onTap: _wishBusy ? null : () => _toggleWish(p),
           ),
+          const SizedBox(width: 8),
+        ],
         const CartButton(),
       ],
-      bottomBar: p == null || v == null
+      bottomBar: p == null
+          ? null
+          : p.affiliate != null
+          // Partner products have no cart (the cart API refuses them).
+          ? AppPrimaryButton(
+              label: p.affiliate!.label,
+              onPressed: () => _openAffiliate(p.affiliate!),
+            )
+          : v == null
           ? null
           : Row(
               children: [
@@ -267,6 +288,10 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       if (p.related.isNotEmpty) ...[
         const AppSectionLabel('You may also like'),
         ProductStrip(products: p.related),
+      ],
+      if (p.affiliate?.disclosure != null) ...[
+        const SizedBox(height: 16),
+        Text(p.affiliate!.disclosure!, style: text.bodySmall),
       ],
     ];
   }

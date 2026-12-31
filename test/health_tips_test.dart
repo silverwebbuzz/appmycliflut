@@ -172,7 +172,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Saved'), findsOneWidget);
       expect(find.text('13 people saved this'), findsOneWidget);
-      await tester.dragUntilVisible(find.text('METHOD'), find.byType(ListView).first, const Offset(0, -300));
+      await tester.dragUntilVisible(find.text('Method'), find.byType(ListView).first, const Offset(0, -300));
       await tester.dragUntilVisible(find.textContaining('@paushtikpalette'), find.byType(ListView).first, const Offset(0, -300));
       expect(find.textContaining('@paushtikpalette'), findsOneWidget);
     });

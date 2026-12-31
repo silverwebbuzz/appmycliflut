@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- REAL-PHONE DEBUG BUILDS ONLY (config/phone.json): lets the app reach the
+     XAMPP backend on this PC's Wi-Fi address over plain HTTP, and nothing else.
+     D:\dev\build-phone-apk.ps1 keeps the address below up to date. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.1.16</domain>
+    </domain-config>
+</network-security-config>

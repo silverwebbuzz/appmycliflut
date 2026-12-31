@@ -76,6 +76,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
             for (final p in value)
               ProductRowCard(
                 product: p,
+                onReturned: _load,
                 trailing: GestureDetector(
                   onTap: () => _remove(p),
                   child: Padding(

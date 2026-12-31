@@ -41,7 +41,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     return AppSubPage(
-      title: 'My orders',
+      title: 'My Orders',
       fallbackRoute: '/shop',
       onRefresh: _load,
       children: switch (r) {
@@ -115,16 +115,28 @@ class _OrderCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(o.orderNo, style: text.labelLarge),
+                          // One line always: shrink a long order number
+                          // rather than break it mid-code.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '#${o.orderNo}',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: AppText.mono(size: 14.5, weight: FontWeight.w600, color: t.ink),
+                            ),
+                          ),
                           Text(
                             '${o.itemCount} item${o.itemCount == 1 ? '' : 's'} · '
                             '${formatPaise(o.grandTotalPaise)}'
-                            '${o.placedAt == null ? '' : ' · ${formatDate(o.placedAt)}'}',
+                            '${o.placedAt == null ? '' : ' · ${keepDatesTogether(formatDate(o.placedAt))}'}',
                             style: text.bodySmall,
                           ),
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     AppStatusPill(o.statusLabel, tone: toneFrom(o.statusTone)),
                   ],
                 ),

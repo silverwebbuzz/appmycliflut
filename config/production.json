@@ -1,0 +1,4 @@
+{
+  "LOCAL_TARGET": "production",
+  "API_BASE_URL": "https://eclinicpro.com/api/mobile/v1"
+}

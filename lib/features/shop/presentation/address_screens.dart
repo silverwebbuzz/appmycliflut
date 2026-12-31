@@ -41,6 +41,15 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   bool _saving = false;
   String? _error;
 
+  /// One message per field, shown right under that field.
+  Map<String, String> _fieldErrors = const {};
+
+  void _clearFieldError(String key) {
+    if (_fieldErrors.containsKey(key)) {
+      setState(() => _fieldErrors = {..._fieldErrors}..remove(key));
+    }
+  }
+
   /// Last pincode looked up, so the same pin is not fetched twice.
   String? _lookedUp;
   bool _looking = false;
@@ -111,9 +120,13 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       _looking = false;
       switch (r) {
         case ApiSuccess(:final value):
-          if (value.city != null) _city.text = value.city!;
+          if (value.city != null) {
+            _city.text = value.city!;
+            _fieldErrors = {..._fieldErrors}..remove('city');
+          }
           if (value.state != null && states.contains(value.state)) {
             _state = value.state;
+            _fieldErrors = {..._fieldErrors}..remove('state');
           }
           _pinNote = !value.serviceable
               ? ('Sorry, no courier delivers to this pincode yet.', AppTone.err)
@@ -145,21 +158,34 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       };
 
   Future<void> _save() async {
-    final missing = [
-      if (_name.text.trim().isEmpty) 'name',
-      if (_phone.text.trim().length < 10) 'a 10-digit phone',
-      if (_line1.text.trim().isEmpty) 'the address',
-      if (_pincode.text.trim().length != 6) 'a 6-digit pincode',
-      if (_city.text.trim().isEmpty) 'city',
-      if (_state == null) 'state',
-    ];
-    if (missing.isNotEmpty) {
-      setState(() => _error = 'Please enter ${missing.join(', ')}.');
+    final phone = _phone.text.trim();
+    final pin = _pincode.text.trim();
+    final errors = <String, String>{
+      if (_name.text.trim().isEmpty) 'name': 'Please enter the full name.',
+      if (phone.isEmpty)
+        'phone': 'Please enter a phone number.'
+      else if (phone.length < 10)
+        'phone': 'Enter all 10 digits of the phone number.',
+      if (pin.isEmpty)
+        'pincode': 'Please enter the pincode.'
+      else if (pin.length != 6)
+        'pincode': 'Pincode must be 6 digits.',
+      if (_line1.text.trim().isEmpty)
+        'line1': 'Please enter the house or flat and street.',
+      if (_city.text.trim().isEmpty) 'city': 'Please enter the city.',
+      if (_state == null) 'state': 'Please select the state.',
+    };
+    if (errors.isNotEmpty) {
+      setState(() {
+        _fieldErrors = errors;
+        _error = null;
+      });
       return;
     }
     setState(() {
       _saving = true;
       _error = null;
+      _fieldErrors = const {};
     });
     final repo = ref.read(storeRepositoryProvider);
     final r = _isEdit
@@ -179,7 +205,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   Widget build(BuildContext context) {
     final r = _book;
     return AppSubPage(
-      title: _isEdit ? 'Edit address' : 'New address',
+      title: _isEdit ? 'Edit Address' : 'New Address',
       fallbackRoute: '/shop',
       bottomBar: r is ApiSuccess<AddressBook>
           ? AppPrimaryButton(
@@ -207,7 +233,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   List<Widget> _form(List<String> states) {
     final digits = [FilteringTextInputFormatter.digitsOnly];
     return [
-      const AppSectionLabel('Save as'),
+      const AppFieldLabel('Save as'),
       AppChoiceChips<String>(
         options: const ['Home', 'Work', 'Other'],
         selected: _label,
@@ -218,20 +244,27 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         label: 'Full name',
         controller: _name,
         textCapitalization: TextCapitalization.words,
+        required: true,
+        error: _fieldErrors['name'],
+        onChanged: (_) => _clearFieldError('name'),
       ),
-      const AppSectionLabel('Phone'),
-      TextField(
+      AppLabeledField(
+        label: 'Phone',
         controller: _phone,
         keyboardType: TextInputType.phone,
         inputFormatters: [...digits, LengthLimitingTextInputFormatter(10)],
-        decoration: const InputDecoration(prefixText: '+91  '),
+        prefixText: '+91  ',
+        required: true,
+        error: _fieldErrors['phone'],
+        onChanged: (_) => _clearFieldError('phone'),
       ),
       // Pincode first, so city and state can fill themselves in.
-      const AppSectionLabel('Pincode'),
+      const AppFieldLabel('Pincode', required: true),
       TextField(
         controller: _pincode,
         keyboardType: TextInputType.number,
         inputFormatters: [...digits, LengthLimitingTextInputFormatter(6)],
+        onChanged: (_) => _clearFieldError('pincode'),
         decoration: InputDecoration(
           hintText: '6-digit pincode',
           suffixIcon: _looking
@@ -244,8 +277,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                   ),
                 )
               : null,
-        ),
+        ).withFieldError(context, _fieldErrors['pincode']),
       ),
+      AppFieldError(_fieldErrors['pincode']),
       if (_pinNote != null) ...[
         const SizedBox(height: 8),
         AppNote(_pinNote!.$1, tone: _pinNote!.$2),
@@ -254,6 +288,9 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         label: 'House / flat, street',
         controller: _line1,
         textCapitalization: TextCapitalization.words,
+        required: true,
+        error: _fieldErrors['line1'],
+        onChanged: (_) => _clearFieldError('line1'),
       ),
       AppLabeledField(
         label: 'Area · optional',
@@ -269,8 +306,11 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         label: 'City',
         controller: _city,
         textCapitalization: TextCapitalization.words,
+        required: true,
+        error: _fieldErrors['city'],
+        onChanged: (_) => _clearFieldError('city'),
       ),
-      const AppSectionLabel('State'),
+      const AppFieldLabel('State', required: true),
       DropdownButtonFormField<String>(
         // Keyed so a pincode lookup can change the selection.
         key: ValueKey(_state),
@@ -280,8 +320,14 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         items: [
           for (final s in states) DropdownMenuItem(value: s, child: Text(s)),
         ],
-        onChanged: (v) => setState(() => _state = v),
+        onChanged: (v) {
+          setState(() => _state = v);
+          _clearFieldError('state');
+        },
+        decoration: const InputDecoration()
+            .withFieldError(context, _fieldErrors['state']),
       ),
+      AppFieldError(_fieldErrors['state']),
       if (_error != null) ...[
         const SizedBox(height: 14),
         AppNote(_error!, tone: AppTone.err),
@@ -392,7 +438,7 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
     final r = _result;
     final t = AppTokens.of(context);
     return AppSubPage(
-      title: 'Saved addresses',
+      title: 'Saved Addresses',
       fallbackRoute: '/more',
       onRefresh: _load,
       children: switch (r) {
@@ -415,14 +461,7 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (a.isDefault) const AppStatusPill('Default'),
-                          const SizedBox(width: 6),
-                          AppIcon(AppGlyph.chevronRight, color: t.sub, size: 18),
-                        ],
-                      ),
+                    : AppIcon(AppGlyph.chevronRight, color: t.sub, size: 18),
               ),
             if (value.addresses.length < value.max) ...[
               const SizedBox(height: 4),
@@ -460,10 +499,13 @@ class AddressCard extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(16),
         decoration: t.cardDecoration.copyWith(
-          border: Border.all(color: selected == true ? t.brand : t.line),
+          border: Border.all(
+            color: selected == true ? t.brand : t.line,
+            width: selected == true ? 1.5 : 1,
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,18 +532,31 @@ class AddressCard extends StatelessWidget {
                     : null,
               ),
               const SizedBox(width: 12),
+            ] else ...[
+              AppIcon(AppGlyph.pin, color: t.brand, size: 22),
+              const SizedBox(width: 10),
             ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    [a.label, a.name].whereType<String>().join(' · '),
-                    style: text.labelLarge,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        [a.label, a.name].whereType<String>().join(' • '),
+                        style: text.titleSmall,
+                      ),
+                      if (a.isDefault)
+                        const AppStatusPill('Default', tone: AppTone.brand),
+                    ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(a.oneLine, style: text.bodySmall),
-                  Text(a.phone, style: text.bodySmall),
+                  const SizedBox(height: 2),
+                  Text(a.phone, style: AppText.mono(size: 12.5, color: t.sub)),
                 ],
               ),
             ),

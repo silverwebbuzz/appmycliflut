@@ -64,7 +64,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
     final r = _result;
     final live = r is ApiSuccess<QueueStatus> && r.value.inQueue;
     return AppSubPage(
-      title: 'Live queue',
+      title: 'Live Queue',
       onRefresh: _load,
       actions: [if (live) const _LiveBadge()],
       children: switch (r) {

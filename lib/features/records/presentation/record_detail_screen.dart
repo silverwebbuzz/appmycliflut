@@ -8,16 +8,19 @@ import '../../../core/files/file_actions.dart';
 import '../../../core/format/format.dart';
 import '../../../core/network/api_result.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/app_ui.dart';
 import '../data/records_providers.dart';
 import '../domain/medical_record.dart';
 
 /// One prescription or lab report: its metadata plus the attached file.
+/// Laid out after the Stitch "Lab Report" screen.
 ///
 /// The database stores a file and a label snapshot only — no medicine lines,
-/// results or ranges — so the design's itemised Rx card and trend chart are
-/// not rendered. Images show inline; PDFs open in the system viewer. Both
-/// are fetched with the Bearer header, since `?action=file` is not public.
+/// results or ranges — so the design's parameter table is replaced by the
+/// record's real details, and the attached file is shown below. Images show
+/// inline; PDFs open in the system viewer. Both are fetched with the Bearer
+/// header, since `?action=file` is not public.
 ///
 /// Pops `true` when the record was removed, so the list can refresh.
 class RecordDetailScreen extends ConsumerStatefulWidget {
@@ -101,9 +104,27 @@ class _RecordDetailScreenState extends ConsumerState<RecordDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final r = _result;
+    final isRx = widget.kind == RecordKind.prescription;
+    final rec = r is ApiSuccess<MedicalRecord> ? r.value : null;
     return AppSubPage(
-      title: widget.kind.label,
+      title: isRx ? 'Prescription' : 'Lab Report',
+      subtitle: '${isRx ? 'Rx' : 'Report'} #${widget.id}',
       fallbackRoute: '/records',
+      actions: [
+        if (rec != null && rec.hasFile)
+          AppCircleButton(
+            glyph: AppGlyph.download,
+            tooltip: rec.isPdf ? 'Open PDF' : 'Open file',
+            color: AppTokens.of(context).brand,
+            onTap: () => _openExternally(rec),
+          ),
+      ],
+      bottomBar: rec == null
+          ? null
+          : AppPrimaryButton(
+              label: isRx ? 'Consult Doctor' : 'Consult Doctor with Report',
+              onPressed: () => context.go('/doctors'),
+            ),
       children: switch (r) {
         null => const [AppLoadingView()],
         ApiFailure() => [AppFailureView(failure: r, onRetry: _load)],
@@ -116,60 +137,92 @@ class _RecordDetailScreenState extends ConsumerState<RecordDetailScreen> {
     final t = AppTokens.of(context);
     final text = Theme.of(context).textTheme;
     final isRx = rec.kind == RecordKind.prescription;
+    final metaLine = [
+      if (rec.dateIso != null)
+        '${isRx ? 'Issued' : 'Collected'} ${formatDate(rec.dateIso)}',
+      if (rec.labName?.isNotEmpty ?? false) rec.labName!,
+    ].join(' • ');
+
+    final rows = <(String, String)>[
+      if (rec.testType != null) ('Test type', rec.testType!),
+      if (rec.labName != null) ('Lab', rec.labName!),
+      if (rec.doctorName != null) ('Doctor', rec.doctorName!),
+      if (rec.clinicName != null) ('Clinic', rec.clinicName!),
+      if (rec.dateIso != null)
+        (isRx ? 'Issued on' : 'Reported on', formatDate(rec.dateIso)),
+      ('Attachment', !rec.hasFile ? 'None' : (rec.isPdf ? 'PDF' : 'Image')),
+    ];
 
     return [
-      Container(
-        decoration: t.cardDecoration,
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      AppCard(
+        child: Row(
           children: [
-            Text(rec.label, style: text.titleMedium),
-            const SizedBox(height: 6),
-            AppStatusPill(
-              rec.isClinic ? 'Shared by clinic' : 'Uploaded by you',
-              tone: rec.isClinic ? AppTone.brand : AppTone.muted,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppStatusPill(
+                    rec.isClinic ? 'Shared by clinic' : 'Uploaded by you',
+                    tone: rec.isClinic ? AppTone.ok : AppTone.muted,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(rec.label, style: text.titleLarge),
+                  if (metaLine.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(metaLine, style: AppText.mono(size: 12.5, color: t.sub)),
+                  ],
+                ],
+              ),
             ),
+            if (rec.isClinic) ...[
+              const SizedBox(width: 10),
+              AppIcon(AppGlyph.verified, color: t.brand, size: 30),
+            ],
           ],
         ),
       ),
-      const AppSectionLabel('Details'),
-      AppGroup(
-        children: [
-          if (rec.dateIso != null)
-            AppGroupRow(
-              label: isRx ? 'Issued on' : 'Reported on',
-              trailing: Text(formatDate(rec.dateIso), style: text.bodyMedium),
+      const SizedBox(height: 18),
+      Container(
+        decoration: t.cardDecoration,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              color: t.field,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(child: Text('Detail', style: text.labelLarge)),
+                  Text('Value', style: text.labelLarge),
+                ],
+              ),
             ),
-          if (rec.testType != null)
-            AppGroupRow(
-              label: 'Test type',
-              trailing: Text(rec.testType!, style: text.bodyMedium),
-            ),
-          if (rec.labName != null)
-            AppGroupRow(
-              label: 'Lab',
-              trailing: Text(rec.labName!, style: text.bodyMedium),
-            ),
-          if (rec.doctorName != null)
-            AppGroupRow(
-              label: 'Doctor',
-              trailing: Text(rec.doctorName!, style: text.bodyMedium),
-            ),
-          if (rec.clinicName != null)
-            AppGroupRow(
-              label: 'Clinic',
-              trailing: Text(rec.clinicName!, style: text.bodyMedium),
-            ),
-          AppGroupRow(
-            label: 'Attachment',
-            last: true,
-            trailing: Text(
-              !rec.hasFile ? 'None' : (rec.isPdf ? 'PDF' : 'Image'),
-              style: text.bodyMedium,
-            ),
-          ),
-        ],
+            for (final (i, (k, v)) in rows.indexed)
+              Container(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: t.line)),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Text(k, style: text.titleSmall)),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        v,
+                        textAlign: TextAlign.right,
+                        style: i == rows.length - 1 || k.endsWith(' on')
+                            ? AppText.mono(size: 14, color: t.ink)
+                            : text.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
       if (rec.notes != null) ...[
         const AppSectionLabel('Notes'),
@@ -186,12 +239,13 @@ class _RecordDetailScreenState extends ConsumerState<RecordDetailScreen> {
             ),
           )
         else if (_fileLoading)
-          const AppLoadingView()
+          const AppLoadingView(count: 1)
         else if (_fileError != null)
           AppNote(_fileError!, tone: AppTone.err),
         const SizedBox(height: 10),
         AppSoftButton(
           label: rec.isPdf ? 'Open PDF' : 'Open full size',
+          glyph: AppGlyph.eye,
           busy: _fileLoading,
           onTap: () => _openExternally(rec),
         ),
@@ -199,6 +253,7 @@ class _RecordDetailScreenState extends ConsumerState<RecordDetailScreen> {
       const SizedBox(height: 22),
       AppSoftButton(
         label: 'Delete',
+        glyph: AppGlyph.trash,
         tone: AppTone.err,
         busy: _removing,
         onTap: () => _remove(rec),

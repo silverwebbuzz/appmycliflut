@@ -71,10 +71,11 @@ class _HealthTipDetailScreenState extends ConsumerState<HealthTipDetailScreen> {
       onRefresh: _load,
       actions: [
         if (tip != null)
-          IconButton(
+          AppCircleButton(
+            glyph: AppGlyph.share,
             tooltip: 'Share',
-            icon: Icon(Icons.ios_share_rounded, color: t.ink, size: 20),
-            onPressed: () => SharePlus.instance.share(
+            color: t.brand,
+            onTap: () => SharePlus.instance.share(
               ShareParams(text: '${tip.title}\n${tip.webUrl}'),
             ),
           ),

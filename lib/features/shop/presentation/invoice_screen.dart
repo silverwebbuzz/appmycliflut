@@ -52,10 +52,18 @@ class _InvoiceScreenState extends ConsumerState<InvoiceScreen> {
       return;
     }
     final token = await ref.read(sessionStorageProvider).readToken();
-    final controller = WebViewController()
+    late final WebViewController controller;
+    controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(NavigationDelegate(
         onPageFinished: (_) {
+          // The page's "Print / save as PDF" button calls window.print(),
+          // which an in-app WebView cannot do, so it would be a dead button.
+          // Hide it here only; the website keeps it.
+          controller.runJavaScript(
+            "document.querySelectorAll('button[onclick*=\"print\"]')"
+            ".forEach(function(b){b.style.display='none';});",
+          );
           if (mounted) setState(() => _loading = false);
         },
         onWebResourceError: (e) {

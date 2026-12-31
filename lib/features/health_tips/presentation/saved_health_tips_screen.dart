@@ -36,7 +36,7 @@ class _SavedHealthTipsScreenState extends ConsumerState<SavedHealthTipsScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     return AppSubPage(
-      title: 'Saved health tips',
+      title: 'Saved Tips',
       fallbackRoute: '/more',
       onRefresh: _load,
       children: switch (r) {
@@ -60,7 +60,8 @@ class _SavedHealthTipsScreenState extends ConsumerState<SavedHealthTipsScreen> {
             ),
           ],
         ApiSuccess(:final value) => [
-            for (final tip in value.items) HealthTipCardTile(tip: tip),
+            for (final tip in value.items)
+              HealthTipCardTile(tip: tip, onReturned: _load),
           ],
       },
     );
